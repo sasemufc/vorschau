@@ -6,34 +6,70 @@
 <meta name="robots" content="noindex">
 <title>ISDS-Autopilot – Mockup</title>
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#6b6a64;--line:#e4e2da;--teal:#0f6e56;--teal-bg:#e1f5ee;--amber:#854f0b;--amber-bg:#faeeda;--red:#a32d2d;--red-bg:#fcebeb;--green:#3b6d11;--green-bg:#eaf3de;--purple:#534ab7}
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#6b6a64;--line:#e4e2da;--teal:#0f6e56;--teal-l:#1d9e75;--teal-bg:#e1f5ee;--amber:#854f0b;--amber-bg:#faeeda;--red:#a32d2d;--red-l:#e24b4a;--red-bg:#fcebeb;--green:#3b6d11;--green-bg:#eaf3de;--purple:#534ab7;--purple-bg:#eeedfe}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
 header{background:var(--ink);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.logo{font-weight:600;letter-spacing:.2px}.logo span{color:#5dcaa5}
+.logo{font-weight:600}.logo span{color:#5dcaa5}
 .org{font-size:13px;color:#c9c7bf}
-.banner{background:var(--amber-bg);color:var(--amber);font-size:13px;padding:8px 20px;text-align:center}
-main{max-width:1100px;margin:0 auto;padding:20px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-.kpi b{display:block;font-size:26px;font-weight:600}
-.kpi small{color:var(--mute)}
-.grid{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
-.card h2{font-size:15px;font-weight:600;margin:0;padding:14px 16px;border-bottom:1px solid var(--line)}
+.banner{background:var(--amber-bg);color:var(--amber);font-size:13px;padding:7px 20px;text-align:center}
+main{max-width:1140px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.card h2{font-size:15px;font-weight:600;margin:0;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--mute);font-size:12px}
+/* hero */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px}
+.compare{padding:18px}
+.compare h1{font-size:20px;margin:0 0 14px;font-weight:600}
+.bar{margin-bottom:12px}
+.bar .lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:5px}
+.bar .lbl b{color:var(--ink);white-space:nowrap;padding-left:8px}
+.track{height:14px;background:#f1efe8;border-radius:8px;overflow:hidden}
+.fill{height:100%;border-radius:8px;width:0;transition:width 1.4s ease}
+.f-old{background:#b4b2a9}.f-new{background:var(--teal-l)}
+.saved{padding:18px;display:flex;flex-direction:column;justify-content:center;background:var(--teal);color:#fff;border:0}
+.saved small{color:#bfeadb;font-size:13px}
+.big{font-size:40px;font-weight:600;line-height:1.1;margin:4px 0}
+.saved .sub{font-size:14px;color:#e1f5ee}
+/* connectors */
+.conns{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:14px 16px}
+.conn{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}
+.conn b{display:block;font-size:13px}
+.conn span{color:var(--mute);font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal-l);margin-right:6px;vertical-align:middle}
+.dot.red{background:var(--red-l)}
+@media (prefers-reduced-motion:no-preference){.dot{animation:pulse 2s infinite}.dot.red{animation:pulse 1s infinite}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.conn.alertc{border-color:#f09595;background:var(--red-bg)}
+/* feed */
+.row2{display:grid;grid-template-columns:1fr;gap:16px;margin:16px 0}
+.feed{padding:6px 16px 10px}
+.ev{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;animation:fadein .5s}
+.ev:last-child{border-bottom:0}
+.ev time{color:var(--mute);font-size:12px;min-width:42px;padding-top:2px}
+@keyframes fadein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* main grid */
+.grid{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
 .obj{padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .obj:last-child{border-bottom:0}
 .obj:hover,.obj.active{background:#f1efe8}
 .obj .n{font-weight:500}.obj .s{font-size:12px;color:var(--mute)}
 .pill{font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap;font-weight:500}
-.ok{background:var(--green-bg);color:var(--green)}.warn{background:var(--amber-bg);color:var(--amber)}.bad{background:var(--red-bg);color:var(--red)}.info{background:var(--teal-bg);color:var(--teal)}
+.ok{background:var(--green-bg);color:var(--green)}.warn{background:var(--amber-bg);color:var(--amber)}.bad{background:var(--red-bg);color:var(--red)}.info{background:var(--purple-bg);color:var(--purple)}
 .detail{padding:16px}
 .detail h3{margin:0 0 4px;font-size:20px;font-weight:600}
 .meta{color:var(--mute);font-size:13px;margin-bottom:14px}
 .alert{background:var(--red-bg);color:var(--red);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:14px}
 .alert b{display:block;margin-bottom:2px}
 .sec{margin-bottom:18px}
-.sec h4{margin:0 0 8px;font-size:13px;text-transform:none;color:var(--mute);font-weight:600}
+.sec h4{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:600}
+.map{border:1px solid var(--line);border-radius:12px;background:#fbfaf7}
+.map svg{width:100%;height:auto;display:block}
+.legend{font-size:12px;color:var(--mute);padding:6px 12px 10px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--teal-l);vertical-align:middle;margin:0 4px 0 10px}
+.legend i.r{border-top:2px dashed var(--red-l)}
+@media (prefers-reduced-motion:no-preference){.flow-new{stroke-dasharray:6 5;animation:dash 1s linear infinite}}
+@keyframes dash{to{stroke-dashoffset:-22}}
 .rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .rate div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
 .rate small{display:block;color:var(--mute);font-size:12px}
@@ -41,37 +77,67 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .hi{color:var(--red)}.mid{color:var(--amber)}.lo{color:var(--green)}
 .why{font-size:13px;color:var(--mute);margin-top:8px}
 .draft{border:1px dashed #b4b2a9;border-radius:10px;padding:12px 14px;font-size:14px;background:#fbfaf7}
-.draft .tag{font-size:11px;color:var(--purple);font-weight:600;letter-spacing:.3px}
-ul.src{margin:0;padding-left:18px;font-size:14px}
+.tag{font-size:11px;color:var(--purple);font-weight:600;letter-spacing:.3px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 th{color:var(--mute);font-weight:500;font-size:12px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 button{font:inherit;border-radius:10px;padding:10px 16px;border:1px solid var(--line);background:#fff;cursor:pointer}
 button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+button.gen{background:var(--purple);color:#fff;border-color:var(--purple);font-weight:500}
+.steps{list-style:none;padding:0;margin:12px 0 0}
+.steps li{padding:7px 0;font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center}
+.steps li.done{color:var(--ink)}
+.steps li .ic{width:20px;height:20px;border-radius:50%;border:1.5px solid #b4b2a9;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.steps li.done .ic{background:var(--teal-l);border-color:var(--teal-l);color:#fff}
+.steps li.run .ic{border-color:var(--purple);border-top-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result{margin-top:12px;border-radius:12px;background:var(--teal-bg);color:var(--teal);padding:14px;display:none}
+.result b{font-size:16px}
+.timer{font-variant-numeric:tabular-nums}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%}
 .toast.show{opacity:1}
 footer{text-align:center;color:var(--mute);font-size:12px;padding:20px}
-@media(max-width:820px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.rate{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.hero,.grid{grid-template-columns:1fr}.conns{grid-template-columns:repeat(2,1fr)}.rate{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">ISDS<span>·</span>Autopilot</div>
-  <div class="org">Muster AG · Informationssicherheit · lokal betrieben</div>
+  <div class="org">Muster AG · Informationssicherheit · läuft lokal im eigenen Rechenzentrum</div>
 </header>
 <div class="banner">Mockup mit fiktiven Daten – zeigt, wie das Werkzeug aussehen könnte</div>
 <main>
-  <div class="kpis">
-    <div class="kpi"><b>24</b><small>Schutzobjekte</small></div>
-    <div class="kpi"><b style="color:var(--green)">17</b><small>aktuell</small></div>
-    <div class="kpi"><b style="color:var(--amber)">5</b><small>Review fällig</small></div>
-    <div class="kpi"><b style="color:var(--red)">2</b><small>Änderung erkannt</small></div>
+
+  <div class="hero">
+    <div class="card compare">
+      <h1>Ein ISDS-Konzept erstellen</h1>
+      <div class="bar"><div class="lbl"><span>Heute: von Hand in Word, Workshops, Nachfragen</span><b>8–12 Tage</b></div><div class="track"><div class="fill f-old" data-w="100"></div></div></div>
+      <div class="bar"><div class="lbl"><span>Mit Autopilot: Entwurf aus Systemdaten, Mensch prüft</span><b>unter 1 Tag</b></div><div class="track"><div class="fill f-new" data-w="9"></div></div></div>
+      <div class="bar"><div class="lbl"><span>Konzepte, die der Realität entsprechen</span><b>heute ~40 % → 100 %</b></div><div class="track"><div class="fill f-new" data-w="100"></div></div></div>
+    </div>
+    <div class="card saved">
+      <small>Eingespart seit Einführung (März 2026)</small>
+      <div class="big"><span id="days">0</span> Personentage</div>
+      <div class="sub">≈ CHF <span id="chf">0</span> · 31 Konzepte · 9 Risiken entdeckt, bevor ein Audit sie fand</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Verbundene Systeme <small>nur lesend · Daten verlassen das Haus nie</small></h2>
+    <div class="conns" id="conns"></div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <h2>Live: was der Autopilot gerade bemerkt <small id="clock"></small></h2>
+      <div class="feed" id="feed"></div>
+    </div>
   </div>
 
   <div class="grid">
     <div class="card">
-      <h2>Schutzobjekte</h2>
+      <h2>Schutzobjekte <small>24 total</small></h2>
       <div id="list"></div>
     </div>
     <div class="card"><div class="detail" id="detail"></div></div>
@@ -81,59 +147,101 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:20px}
 <div class="toast" id="toast"></div>
 
 <script>
+const conns=[
+ {n:'LeanIX',d:'Architektur',c:'312 Objekte'},
+ {n:'ServiceNow CMDB',d:'Systeme',c:'1’248 CIs'},
+ {n:'Entra ID',d:'Rechte, Konten',c:'3 neue Konten',a:1},
+ {n:'Kubernetes',d:'Betrieb',c:'86 Dienste'},
+ {n:'Jira',d:'Changes',c:'14 offen'},
+ {n:'SharePoint',d:'alte ISDS-Dokus',c:'57 gelesen'}];
+document.getElementById('conns').innerHTML=conns.map(c=>`<div class="conn ${c.a?'alertc':''}"><b><span class="dot ${c.a?'red':''}"></span>${c.n}</b><span>${c.d} · ${c.c}</span></div>`).join('');
+
+const events=[
+ ['06:00','Täglicher Abgleich mit 6 Systemen abgeschlossen – 21 Schutzobjekte unverändert.','ok','OK'],
+ ['06:02','Entra ID: 3 neue Service-Konten mit Zugriff auf «Personalplanung».','bad','Risiko'],
+ ['06:02','LeanIX: neue Schnittstelle «LohnExport» zu externem Partner erkannt. ISDS-Konzept weicht ab.','bad','Risiko'],
+ ['06:03','Kundenportal: Zertifikat läuft in 76 Tagen ab – Massnahme M-5 vorgeschlagen.','warn','Hinweis'],
+ ['07:40','Jira: Projekt «Lager-App» angelegt – Schuban-Entwurf automatisch erstellt.','info','Neu'],
+ ['08:15','Finanzsystem: Rezertifizierung vorbereitet, 0 Abweichungen. Bereit zur Unterschrift.','ok','OK']];
+const feed=document.getElementById('feed');let ei=0;
+function addEv(){if(ei>=events.length)return;const e=events[ei++];const d=document.createElement('div');d.className='ev';d.innerHTML=`<time>${e[0]}</time><div>${e[1]}</div><span class="pill ${e[2]}" style="margin-left:auto;align-self:flex-start">${e[3]}</span>`;feed.prepend(d);while(feed.children.length>4)feed.lastChild.remove();setTimeout(addEv,1700)}
+addEv();
+
 const R={hoch:'hi',mittel:'mid',normal:'lo'};
 const data=[
- {id:'hr',name:'Personalplanung',sub:'Dienstpläne, Personaldaten',status:'bad',label:'Änderung erkannt',
+ {id:'hr',name:'Personalplanung',sub:'Dienstpläne, Personaldaten',status:'bad',label:'Abweichung',
   owner:'Applikationsverantwortliche: L. Meier',last:'ISDS-Konzept vom 14.03.2025',
-  alert:{t:'Neue Schnittstelle zu externem Partner erkannt',d:'Seit 18.11. fliessen Personaldaten an «Lohnservice Extern GmbH». Im ISDS-Konzept ist nur interner Zugriff beschrieben.'},
+  alert:{t:'Realität weicht vom ISDS-Konzept ab',d:'Seit 18.11. fliessen Personaldaten an «Lohnservice Extern GmbH». Im Konzept steht: nur interner Zugriff. Ohne Autopilot wäre das erst beim nächsten Audit aufgefallen.'},
+  map:{c:'Personalplanung',n:[['Entra ID','ok'],['Zeiterfassung','ok'],['Finanzsystem','ok'],['Lohnservice Extern','new'],['Intranet','ok']]},
   rating:{V:'hoch',I:'hoch',Vf:'hoch',N:'mittel'},einstufung:'Erhöhter Schutzbedarf',
   why:'Besonders schützenswerte Personendaten; Ausfall gefährdet den Betrieb innert 24 h.',
-  draft:'Neues Risiko R-7: Unberechtigter Zugriff auf Personaldaten beim externen Partner. Vorgeschlagene Massnahmen: Auftragsdatenbearbeitungsvertrag prüfen, Datenübertragung verschlüsselt (TLS 1.3), Zugriff auf Lohnfelder beschränken. Restrisiko: mittel.',
-  src:['Architektur-Repository: neue Schnittstelle «LohnExport»','Azure AD: 3 neue Service-Konten','Ticket CHG-2231: Anbindung Lohnservice'],
+  draft:'Neues Risiko R-7: Unberechtigter Zugriff auf Personaldaten beim externen Partner. Vorgeschlagene Massnahmen: Auftragsdatenbearbeitungsvertrag, verschlüsselte Übertragung (TLS 1.3), Zugriff nur auf Lohnfelder. Restrisiko: mittel.',
   massn:[['M-3','Verschlüsselte Übertragung','umgesetzt','ok'],['M-7','AVV mit Partner','offen','bad'],['M-8','Zugriff nur Lohnfelder','in Arbeit','warn']]},
+ {id:'neu',name:'Neues Vorhaben: Lager-App',sub:'Projekt in Initialisierung',status:'info',label:'Neu',gen:true,
+  owner:'Projektleiter: M. Rossi',last:'Noch kein Konzept',
+  map:{c:'Lager-App',n:[['ERP','ok'],['Entra ID','ok'],['Scanner-Geräte','ok'],['Speditions-API','ok']]},
+  rating:{V:'normal',I:'mittel',Vf:'hoch',N:'normal'},einstufung:'Vorschlag: Erhöhter Schutzbedarf (Verfügbarkeit)',
+  why:'Der Lagerbetrieb steht still, wenn die App länger als 4 h ausfällt.'},
  {id:'kp',name:'Kundenportal',sub:'Login, Kundendaten',status:'warn',label:'Review fällig',
   owner:'Applikationsverantwortlicher: R. Huber',last:'ISDS-Konzept vom 02.10.2024',
+  map:{c:'Kundenportal',n:[['Internet','ok'],['CRM','ok'],['Entra ID','ok'],['Zahlungsanbieter','ok']]},
   rating:{V:'mittel',I:'hoch',Vf:'mittel',N:'mittel'},einstufung:'Erhöhter Schutzbedarf',
   why:'Öffentlich erreichbar, Login mit Personendaten.',
-  draft:'Jährliche Rezertifizierung fällig. Keine strukturellen Änderungen erkannt. Vorschlag: Konzept bestätigen, Penetrationstest-Bericht 2026 anhängen.',
-  src:['CMDB: unverändert seit 7 Monaten','Zertifikat läuft am 15.02.2027 ab'],
-  massn:[['M-1','Zwei-Faktor-Login','umgesetzt','ok'],['M-2','Jährlicher Pentest','fällig','warn']]},
+  draft:'Jährliche Rezertifizierung fällig. Keine strukturellen Änderungen. Zertifikat läuft in 76 Tagen ab – Massnahme M-5 ergänzt.',
+  massn:[['M-1','Zwei-Faktor-Login','umgesetzt','ok'],['M-5','Zertifikat erneuern','fällig','warn']]},
  {id:'fi',name:'Finanzsystem',sub:'Buchhaltung, Kreditoren',status:'ok',label:'Aktuell',
   owner:'Applikationsverantwortliche: S. Keller',last:'ISDS-Konzept vom 20.08.2026',
+  map:{c:'Finanzsystem',n:[['Bank-Schnittstelle','ok'],['Personalplanung','ok'],['Entra ID','ok']]},
   rating:{V:'mittel',I:'hoch',Vf:'mittel',N:'hoch'},einstufung:'Erhöhter Schutzbedarf',
   why:'Finanzdaten, hohe Anforderungen an Nachvollziehbarkeit.',
-  draft:'Keine Abweichungen zwischen Konzept und Realität gefunden.',
-  src:['Letzter Abgleich: heute, 06:00'],
-  massn:[['M-1','Vier-Augen-Prinzip Zahlungen','umgesetzt','ok'],['M-4','Logging 10 Jahre','umgesetzt','ok']]},
- {id:'in',name:'Intranet',sub:'Interne Informationen',status:'ok',label:'Aktuell',
-  owner:'Applikationsverantwortlicher: T. Graf',last:'Schuban vom 05.05.2026',
-  rating:{V:'normal',I:'normal',Vf:'normal',N:'normal'},einstufung:'Normaler Schutzbedarf – IKT-Grundschutz genügt',
-  why:'Keine heiklen Daten, Ausfall unkritisch.',
-  draft:'Grundschutz-Checkliste vollständig erfüllt.',src:['Letzter Abgleich: heute, 06:00'],
-  massn:[['G-1','IKT-Grundschutz','erfüllt','ok']]},
- {id:'neu',name:'Neues Vorhaben: Lager-App',sub:'Projekt in Initialisierung',status:'info',label:'Schuban-Entwurf',
-  owner:'Projektleiter: M. Rossi',last:'Noch kein Konzept',
-  rating:{V:'normal',I:'mittel',Vf:'hoch',N:'normal'},einstufung:'Vorschlag: Erhöhter Schutzbedarf (Verfügbarkeit)',
-  why:'Lagerbetrieb steht still, wenn die App länger als 4 h ausfällt.',
-  draft:'Schuban-Entwurf aus Projektbeschrieb und Architekturskizze erstellt. Wegen hoher Verfügbarkeitsanforderung ist ein ISDS-Konzept nötig; Entwurf wird mit den HERMES-Phasen weitergeführt.',
-  src:['Projektbeschrieb (Upload)','Architekturskizze (Upload)'],
-  massn:[['–','Massnahmen folgen im ISDS-Konzept','offen','warn']]}
+  draft:'Konzept und Realität stimmen überein. Letzter Abgleich heute 06:00.',
+  massn:[['M-1','Vier-Augen-Prinzip Zahlungen','umgesetzt','ok'],['M-4','Logging 10 Jahre','umgesetzt','ok']]}
 ];
+
+function mapSVG(m){
+ const W=640,H=280,cx=W/2,cy=H/2-10,rx=260,ry=100,n=m.n.length;
+ let lines='',nodes='';
+ m.n.forEach((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;const x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a);const isNew=p[1]==='new';
+  lines+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${isNew?'#e24b4a':'#1d9e75'}" stroke-width="${isNew?2.5:1.5}" ${isNew?'class="flow-new" stroke-dasharray="6 5"':''}/>`;
+  const w=Math.max(96,p[0].length*7.4+22);
+  nodes+=`<g><rect x="${x-w/2}" y="${y-17}" width="${w}" height="34" rx="8" fill="${isNew?'#fcebeb':'#fff'}" stroke="${isNew?'#e24b4a':'#d3d1c7'}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" fill="${isNew?'#a32d2d':'#1d1d1b'}" font-weight="${isNew?600:400}">${p[0]}</text>${isNew?`<text x="${x}" y="${y+(y<cy?-24:32)}" text-anchor="middle" font-size="11" fill="#a32d2d">NEU · nicht im Konzept</text>`:''}</g>`});
+ const cw=m.c.length*8+30;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Systemkarte ${m.c}">${lines}${nodes}<rect x="${cx-cw/2}" y="${cy-20}" width="${cw}" height="40" rx="10" fill="#0f6e56"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" fill="#fff" font-weight="600">${m.c}</text></svg>`}
+
 const list=document.getElementById('list'),det=document.getElementById('detail');
 function renderList(a){list.innerHTML=data.map(o=>`<div class="obj ${o.id===a?'active':''}" onclick="show('${o.id}')"><div><div class="n">${o.name}</div><div class="s">${o.sub}</div></div><span class="pill ${o.status}">${o.label}</span></div>`).join('')}
+function rating(o){const r=o.rating;return `<div class="rate"><div><small>Vertraulichkeit</small><strong class="${R[r.V]}">${r.V}</strong></div><div><small>Integrität</small><strong class="${R[r.I]}">${r.I}</strong></div><div><small>Verfügbarkeit</small><strong class="${R[r.Vf]}">${r.Vf}</strong></div><div><small>Nachvollziehbarkeit</small><strong class="${R[r.N]}">${r.N}</strong></div></div><div class="why"><b>${o.einstufung}.</b> ${o.why}</div>`}
 function show(id,scroll=true){const o=data.find(x=>x.id===id);renderList(id);
- const r=o.rating;
- det.innerHTML=`<h3>${o.name}</h3><div class="meta">${o.owner} · ${o.last}</div>
- ${o.alert?`<div class="alert"><b>${o.alert.t}</b>${o.alert.d}</div>`:''}
- <div class="sec"><h4>Schutzbedarfsanalyse (Schuban)</h4>
-  <div class="rate"><div><small>Vertraulichkeit</small><strong class="${R[r.V]}">${r.V}</strong></div><div><small>Integrität</small><strong class="${R[r.I]}">${r.I}</strong></div><div><small>Verfügbarkeit</small><strong class="${R[r.Vf]}">${r.Vf}</strong></div><div><small>Nachvollziehbarkeit</small><strong class="${R[r.N]}">${r.N}</strong></div></div>
-  <div class="why"><b>${o.einstufung}.</b> ${o.why}</div></div>
- <div class="sec"><h4>Vorschlag des Autopiloten</h4><div class="draft"><div class="tag">KI-ENTWURF · BITTE PRÜFEN</div>${o.draft}</div></div>
- <div class="sec"><h4>Woher das kommt</h4><ul class="src">${o.src.map(s=>`<li>${s}</li>`).join('')}</ul></div>
- <div class="sec"><h4>Massnahmen</h4><table><tr><th>Nr.</th><th>Massnahme</th><th>Status</th></tr>${o.massn.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td><span class="pill ${m[3]}">${m[2]}</span></td></tr>`).join('')}</table></div>
- <div class="actions"><button class="primary" onclick="toast('Entwurf übernommen – zur Unterschrift an ISDS-Verantwortliche gesendet')">Prüfen und freigeben</button><button onclick="toast('ISDS-Konzept als Word-Dokument exportiert (HERMES-Vorlage)')">Als Word exportieren</button></div>`;
- if(scroll&&window.innerWidth<820)det.scrollIntoView({behavior:'smooth'});}
+ let h=`<h3>${o.name}</h3><div class="meta">${o.owner} · ${o.last}</div>`;
+ if(o.alert)h+=`<div class="alert"><b>${o.alert.t}</b>${o.alert.d}</div>`;
+ h+=`<div class="sec"><h4>Systemkarte – automatisch aus LeanIX, CMDB und Entra ID</h4><div class="map">${mapSVG(o.map)}<div class="legend"><i></i>bekannt und im Konzept${o.map.n.some(p=>p[1]==='new')?'<i class="r"></i>neu erkannt, nicht im Konzept':''}</div></div></div>`;
+ if(o.gen){
+  h+=`<div class="sec"><h4>Schutzbedarfsanalyse (Entwurf aus Projektbeschrieb)</h4>${rating(o)}</div>
+  <div class="sec"><h4>ISDS-Konzept erzeugen</h4><button class="gen" id="genbtn" onclick="generate()">ISDS-Konzept jetzt erzeugen</button>
+  <ul class="steps" id="steps"></ul><div class="result" id="result"><b>Fertig in <span class="timer" id="t2">0</span> Sekunden.</b><br>18-seitiges ISDS-Konzept nach HERMES-Vorlage · 6 Datenflüsse · 23 Massnahmen aus dem IKT-Grundschutz · 3 offene Fragen an den Projektleiter.<br>Von Hand: ca. 9 Personentage.<div class="actions" style="margin-top:10px"><button class="primary" onclick="toast('Entwurf zur Prüfung an M. Rossi gesendet')">Zur Prüfung senden</button><button onclick="toast('Als Word exportiert (HERMES-Vorlage)')">Als Word exportieren</button></div></div></div>`;
+ }else{
+  h+=`<div class="sec"><h4>Schutzbedarfsanalyse (Schuban)</h4>${rating(o)}</div>
+  <div class="sec"><h4>Vorschlag des Autopiloten</h4><div class="draft"><div class="tag">KI-ENTWURF · BITTE PRÜFEN</div>${o.draft}</div></div>
+  <div class="sec"><h4>Massnahmen</h4><table><tr><th>Nr.</th><th>Massnahme</th><th>Status</th></tr>${o.massn.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td><span class="pill ${m[3]}">${m[2]}</span></td></tr>`).join('')}</table></div>
+  <div class="actions"><button class="primary" onclick="toast('Konzept aktualisiert – zur Unterschrift an ISDS-Verantwortliche gesendet')">Prüfen und freigeben</button><button onclick="toast('Als Word exportiert (HERMES-Vorlage)')">Als Word exportieren</button></div>`;
+ }
+ det.innerHTML=h;
+ if(scroll&&window.innerWidth<900)det.scrollIntoView({behavior:'smooth'});}
+
+function generate(){
+ const steps=['Projektbeschrieb und Architekturskizze gelesen','6 Datenflüsse und 4 Schnittstellen erkannt','Abgleich mit Entra ID und CMDB','Schutzbedarf bestimmt: erhöht (Verfügbarkeit)','23 Massnahmen aus IKT-Grundschutz zugeordnet','Risikoanalyse und Restrisiken formuliert','ISDS-Konzept nach HERMES-Vorlage geschrieben'];
+ const ul=document.getElementById('steps');document.getElementById('genbtn').disabled=true;
+ ul.innerHTML=steps.map(s=>`<li><span class="ic"></span>${s}</li>`).join('');
+ const lis=[...ul.children];let i=0;const t0=Date.now();
+ (function next(){if(i>0){lis[i-1].className='done';lis[i-1].firstChild.textContent='✓'}
+  if(i<lis.length){lis[i].className='run';i++;setTimeout(next,650)}
+  else{document.getElementById('t2').textContent=((Date.now()-t0)/1000).toFixed(0);document.getElementById('result').style.display='block'}})();}
+
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2600)}
+function count(el,to,ms,fmt){const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/ms);el.textContent=fmt(Math.round(to*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(f)})(t0)}
+const fmt=x=>x.toLocaleString('de-CH');
+setTimeout(()=>{document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');count(document.getElementById('days'),214,1600,fmt);count(document.getElementById('chf'),321000,1600,fmt)},200);
+document.getElementById('clock').textContent='heute';
 show('hr',false);
 </script>
 </body>
