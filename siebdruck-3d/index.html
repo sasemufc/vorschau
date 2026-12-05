@@ -60,7 +60,7 @@
   .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
   .btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(196,87,42,.35)}
   .spacer{min-height:60vh}
-  @media (max-width:760px){section.cta{justify-content:center;text-align:center;align-items:flex-end;padding-bottom:16vh}.cta .btns{justify-content:center}}
+  @media (max-width:760px){section.cta{justify-content:center;text-align:center;align-items:flex-end;padding-bottom:12vh}.cta .btns{justify-content:center}.cta .panel{background:radial-gradient(ellipse at 50% 55%,rgba(13,12,11,.92),rgba(13,12,11,.6) 60%,rgba(13,12,11,0) 80%)}}
 
   #loader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;transition:opacity .8s,visibility .8s}
   #loader.done{opacity:0;visibility:hidden}
@@ -125,7 +125,7 @@
   <section>
     <div class="panel">
       <h2><span class="n">02</span>Die Farbe</h2>
-      <p>Eine satte Raupe Farbe am oberen Rand. Einfarbig, deckend, gemacht für Stoff, der getragen wird.</p>
+      <p>Eine satte Raupe Tannengrün am oberen Rand. Einfarbig, deckend, gemacht für Stoff, der getragen wird.</p>
     </div>
   </section>
 
@@ -141,7 +141,7 @@
   <section>
     <div class="panel">
       <h2><span class="n">04</span>Abheben</h2>
-      <p>Sieb hoch. Druck fertig. Jedes Shirt ein kleines Original – ab 25 Stück.</p>
+      <p>Sieb hoch. «Dear Mama» ist gedruckt – unser erstes eigenes Design, limitiert auf 50 Stück. Jedes Shirt von Hand gezogen.</p>
     </div>
   </section>
 
@@ -161,8 +161,14 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const INK = '#c4572a';
+// Photo assets (cut from the real "Dear Mama" shirt photo)
+const PHOTO = { W: 976, H: 1073, shirt: [42, 128, 888, 861], print: [327, 352, 325, 150] };
+const INK = '#26452f';
 
 // ---------- helpers ----------
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -170,233 +176,222 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const seg = (p, a, b) => clamp((p - a) / (b - a));
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
-// Fonts must be ready before we paint the stencil into canvases
-await Promise.race([
-  Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('700 40px "Space Mono"')]),
-  new Promise(r => setTimeout(r, 2500))
-]).catch(() => {});
-
-// ---------- the motif (alpha mask) ----------
-const DW = 1000, DH = 900;
-const design = mk(DW, DH);
-{
-  const g = design.getContext('2d');
-  g.fillStyle = '#000';
-  // halftone sun
-  const cx = 500, cy = 430, R = 410, step = 24;
-  for (let y = cy - R; y <= cy + R; y += step) {
-    for (let x = cx - R; x <= cx + R; x += step) {
-      const d = Math.hypot(x - cx, y - cy); if (d > R) continue;
-      const k = 1 - d / R;
-      const tilt = clamp(.35 + (y - (cy - R)) / (2 * R) * .9);
-      const r = step * .5 * Math.pow(k, .55) * tilt;
-      if (r < 1.2) continue;
-      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-    }
-  }
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const lines = [
-    { t: 'END OF', f: '400 210px Anton', y: 300 },
-    { t: 'DAYZ', f: '400 420px Anton', y: 690 },
-  ];
-  // knock out a gap around the type
-  g.globalCompositeOperation = 'destination-out';
-  g.lineJoin = 'round'; g.lineWidth = 34;
-  for (const l of lines) { g.font = l.f; g.strokeText(l.t, 500, l.y); }
-  g.fillRect(90, 760, 820, 110);
-  g.globalCompositeOperation = 'source-over';
-  for (const l of lines) { g.font = l.f; g.fillText(l.t, 500, l.y); }
-  g.font = '700 54px "Space Mono"';
-  if ('letterSpacing' in g) g.letterSpacing = '10px';
-  g.fillText('STUDIO · SIEBDRUCK', 500, 835);
-}
-// distressed ink print (for the shirt)
-const inkPrint = mk(DW, DH);
-{
-  const g = inkPrint.getContext('2d');
-  g.drawImage(design, 0, 0);
-  g.globalCompositeOperation = 'source-in'; g.fillStyle = INK; g.fillRect(0, 0, DW, DH);
-  g.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 9000; i++) {
-    g.globalAlpha = Math.random() * .45;
-    const s = Math.random() * 2.6;
-    g.fillRect(Math.random() * DW, Math.random() * DH, s, s);
-  }
-  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-}
-// clean ink motif (pushed through the mesh)
-const inkClean = mk(DW, DH);
-{
-  const g = inkClean.getContext('2d');
-  g.drawImage(design, 0, 0);
-  g.globalCompositeOperation = 'source-in'; g.fillStyle = INK; g.fillRect(0, 0, DW, DH);
-}
+const [imgShirt, imgInk, imgStencil, imgFloor] = await Promise.all(
+  ['assets/shirt.webp', 'assets/ink.png', 'assets/stencil.png', 'assets/floor.jpg'].map(loadImg));
 
 // ---------- renderer / scene ----------
+const isMobile = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 2 : 1.75));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
+const BG = 0x141210;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0d0c0b);
-scene.fog = new THREE.Fog(0x0d0c0b, 13, 30);
+scene.background = new THREE.Color(BG);
+scene.fog = new THREE.Fog(BG, 14, 30);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
 
 const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, .1, 100);
 
-scene.add(new THREE.HemisphereLight(0xfff1e0, 0x15100c, .5));
-const spot = new THREE.SpotLight(0xffe4c8, 380, 0, .52, .65, 2);
-spot.position.set(2.5, 11, 4.5); spot.target.position.set(0, 0, -.3);
-spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -.0004; spot.shadow.radius = 4;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a241e, .55));
+const spot = new THREE.SpotLight(0xfff3e4, 330, 0, .62, .95, 2);
+spot.position.set(-3.5, 11, 3.5); spot.target.position.set(0, 0, 0);
+spot.castShadow = true; spot.shadow.mapSize.set(isMobile ? 2048 : 4096, isMobile ? 2048 : 4096);
+spot.shadow.bias = -.0002; spot.shadow.normalBias = .02;
 scene.add(spot, spot.target);
-const rim = new THREE.DirectionalLight(0xc87533, 2.2); rim.position.set(-6, 3, -6); scene.add(rim);
+const rim = new THREE.DirectionalLight(0xd08040, 1.2); rim.position.set(6, 3, -6); scene.add(rim);
 
-// table + platen
-const table = new THREE.Mesh(new THREE.PlaneGeometry(60, 60),
-  new THREE.MeshStandardMaterial({ color: 0x191613, roughness: .92, envMapIntensity: .3 }));
-table.rotation.x = -Math.PI / 2; table.position.y = -.32; table.receiveShadow = true; scene.add(table);
-const platen = new THREE.Mesh(new THREE.BoxGeometry(5.2, .3, 6.4),
-  new THREE.MeshStandardMaterial({ color: 0x2a2724, roughness: .8, envMapIntensity: .4 }));
-platen.position.set(0, -.15, -.2); platen.castShadow = platen.receiveShadow = true; scene.add(platen);
-
-// ---------- shirt ----------
-const SW = 1024, SH = 1126, S = 6 / SW;
-const shirtBase = mk(SW, SH), shirtCanvas = mk(SW, SH);
-const shirtPath = new Path2D();
-shirtPath.moveTo(382, 42); shirtPath.quadraticCurveTo(512, 160, 642, 42);
-shirtPath.lineTo(862, 98); shirtPath.lineTo(1012, 336); shirtPath.lineTo(862, 432); shirtPath.lineTo(806, 372);
-shirtPath.lineTo(818, 1092); shirtPath.quadraticCurveTo(512, 1112, 206, 1092);
-shirtPath.lineTo(218, 372); shirtPath.lineTo(162, 432); shirtPath.lineTo(12, 336); shirtPath.lineTo(162, 98);
-shirtPath.closePath();
-{
-  const g = shirtBase.getContext('2d');
-  g.fillStyle = '#ebe5d8'; g.fill(shirtPath);
-  g.save(); g.clip(shirtPath);
-  // folds / soft shading
-  const sh = g.createRadialGradient(512, 560, 120, 512, 560, 640);
-  sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(60,45,30,.22)');
-  g.fillStyle = sh; g.fillRect(0, 0, SW, SH);
-  for (let i = 0; i < 7; i++) {
-    const x = 240 + Math.random() * 540;
-    const lg = g.createLinearGradient(x - 40, 0, x + 40, 0);
-    lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(.5, 'rgba(70,55,40,.06)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = lg; g.fillRect(x - 40, 760 + Math.random() * 120, 80, 400);
-  }
-  // fabric weave noise
-  const id = g.getImageData(0, 0, SW, SH), d = id.data;
-  for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const n = (Math.random() - .5) * 16; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
-  g.putImageData(id, 0, 0);
-  g.restore();
-  // collar rib
-  g.strokeStyle = 'rgba(120,100,80,.55)'; g.lineWidth = 16;
-  g.beginPath(); g.moveTo(382, 42); g.quadraticCurveTo(512, 160, 642, 42); g.stroke();
-  g.strokeStyle = 'rgba(120,100,80,.25)'; g.lineWidth = 3; g.stroke(shirtPath);
+// ---------- noise ----------
+const perm = new Uint8Array(512); { const p = [...Array(256).keys()].sort(() => Math.random() - .5); for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
+const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+const grad = (h, x, y) => ((h & 1) ? -x : x) + ((h & 2) ? -y : y);
+function noise(x, y) {
+  const X = Math.floor(x) & 255, Y = Math.floor(y) & 255; x -= Math.floor(x); y -= Math.floor(y);
+  const u = fade(x), v = fade(y), a = perm[X] + Y, b = perm[X + 1] + Y;
+  return lerp(lerp(grad(perm[a], x, y), grad(perm[b], x - 1, y), u), lerp(grad(perm[a + 1], x, y - 1), grad(perm[b + 1], x - 1, y - 1), u), v);
 }
-const shirtTex = new THREE.CanvasTexture(shirtCanvas);
-shirtTex.colorSpace = THREE.SRGBColorSpace; shirtTex.anisotropy = maxAniso;
-const shirt = new THREE.Mesh(new THREE.PlaneGeometry(6, SH * S),
-  new THREE.MeshStandardMaterial({ map: shirtTex, roughness: .95, alphaTest: .5, transparent: false, envMapIntensity: .35 }));
-shirt.rotation.x = -Math.PI / 2; shirt.position.y = .004; shirt.receiveShadow = true; scene.add(shirt);
-const shirtTopZ = -SH * S / 2;
+const fbm = (x, y, o = 4) => { let s = 0, a = .5, f = 1; for (let i = 0; i < o; i++) { s += a * noise(x * f, y * f); a *= .5; f *= 2.03; } return s; };
 
-// motif position on shirt (px) → world
-const DX = 262, DY = 280, DWs = 500, DHs = 450;
-const designW = DWs * S, designH = DHs * S;
-const designCZ = shirtTopZ + (DY + DHs / 2) * S;
+// fine jersey knit normal map (tileable)
+function knitNormal() {
+  const N = 256, h = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = ((x % 8) - 3.5) / 4, v = (y % 8) / 8;
+    h[y * N + x] = Math.max(0, 1 - Math.abs(Math.abs(u) - (.15 + .6 * v)) * 2.6) * .8 + Math.random() * .15;
+  }
+  const c = mk(N, N), g = c.getContext('2d'), id = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const H = (i, j) => h[((j + N) % N) * N + ((i + N) % N)];
+    const dx = (H(x + 1, y) - H(x - 1, y)) * 2, dy = (H(x, y + 1) - H(x, y - 1)) * 2, l = Math.hypot(dx, dy, 1), o = (y * N + x) * 4;
+    id.data[o] = (-dx / l * .5 + .5) * 255; id.data[o + 1] = (dy / l * .5 + .5) * 255; id.data[o + 2] = (1 / l * .5 + .5) * 255; id.data[o + 3] = 255;
+  }
+  g.putImageData(id, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(26, 26); t.anisotropy = maxAniso;
+  return t;
+}
+const knit = knitNormal();
+
+// ---------- world scale: the photo, laid on the floor ----------
+const [sx, sy, sw, sh] = PHOTO.shirt;
+const S = 6.2 / sw;                       // world units per photo pixel
+const PW = PHOTO.W * S, PH = PHOTO.H * S;
+const px2x = x => (x - PHOTO.W / 2) * S, px2z = y => (y - PHOTO.H / 2) * S;
+
+// concrete floor: the real photo, fading into darkness
+{
+  const c = mk(PHOTO.W, PHOTO.H), g = c.getContext('2d');
+  g.drawImage(imgFloor, 0, 0);
+  const rg = g.createRadialGradient(PHOTO.W / 2, PHOTO.H / 2, PHOTO.W * .36, PHOTO.W / 2, PHOTO.H / 2, PHOTO.W * .72);
+  rg.addColorStop(0, 'rgba(20,18,16,0)'); rg.addColorStop(1, 'rgba(20,18,16,1)');
+  g.fillStyle = rg; g.fillRect(0, 0, PHOTO.W, PHOTO.H);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+  const floorPhoto = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshStandardMaterial({ map: t, roughness: .95, envMapIntensity: .35 }));
+  floorPhoto.rotation.x = -Math.PI / 2; floorPhoto.receiveShadow = true; scene.add(floorPhoto);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x141210, roughness: 1, envMapIntensity: .2 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -.002; floor.receiveShadow = true; scene.add(floor);
+}
+
+// ---------- shirt (blank, from the photo) ----------
+const shirtTex = new THREE.Texture(imgShirt); shirtTex.needsUpdate = true;
+shirtTex.colorSpace = THREE.SRGBColorSpace; shirtTex.anisotropy = maxAniso;
+
+// height from the cut-out alpha (rounded cloth edges)
+const HW = 200, HH = Math.round(HW * sh / sw);
+const am = mk(HW, HH); { const g = am.getContext('2d'); g.filter = 'blur(3px)'; g.drawImage(imgShirt, 0, 0, HW, HH); }
+const ad = am.getContext('2d').getImageData(0, 0, HW, HH).data;
+const alphaAt = (u, v) => { const x = clamp(Math.round(u * (HW - 1)), 0, HW - 1), y = clamp(Math.round(v * (HH - 1)), 0, HH - 1); return ad[(y * HW + x) * 4 + 3] / 255; };
+
+const shirtGeo = new THREE.PlaneGeometry(sw * S, sh * S, isMobile ? 160 : 240, isMobile ? 160 : 240);
+shirtGeo.rotateX(-Math.PI / 2);
+{
+  const pos = shirtGeo.attributes.position, uv = shirtGeo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), u = uv.getX(i), v = 1 - uv.getY(i);
+    const a = alphaAt(u, v);
+    let y = .004 + .032 * Math.pow(clamp((a - .4) / .6), .5);
+    y += (fbm(x * 1.1 + 4, z * 1.1, 3) * .5 + .5) * .018 * a;
+    y += fbm(x * 6, z * 6, 2) * .003;
+    pos.setY(i, y);
+  }
+  shirtGeo.computeVertexNormals();
+}
+const shirt = new THREE.Mesh(shirtGeo, new THREE.MeshPhysicalMaterial({
+  map: shirtTex, alphaTest: .5, roughness: .95, normalMap: knit, normalScale: new THREE.Vector2(.22, .22),
+  sheen: .6, sheenRoughness: .8, sheenColor: new THREE.Color(0xffffff), envMapIntensity: .4,
+}));
+shirt.position.set(px2x(sx + sw / 2), 0, px2z(sy + sh / 2));
+shirt.castShadow = shirt.receiveShadow = true; scene.add(shirt);
+
+// print rectangle inside the shirt texture
+const [prx, pry, prw, prh] = PHOTO.print;
+const DX = prx - sx, DY = pry - sy;
+const designW = prw * S, designH = prh * S;
+const shirtTopZ = px2z(sy);
+const designCX = px2x(prx + prw / 2), designCZ = px2z(pry + prh / 2);
+
+// ink layer: same cloth surface, revealed by the squeegee
+const inkCanvas = mk(sw, sh), ictx = inkCanvas.getContext('2d');
+const inkTex = new THREE.CanvasTexture(inkCanvas); inkTex.colorSpace = THREE.SRGBColorSpace; inkTex.anisotropy = maxAniso;
+const inkLayer = new THREE.Mesh(shirtGeo, new THREE.MeshPhysicalMaterial({
+  map: inkTex, transparent: true, depthWrite: false, roughness: .5, clearcoat: .2, clearcoatRoughness: .6,
+  normalMap: knit, normalScale: new THREE.Vector2(.18, .18), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, envMapIntensity: .4,
+}));
+inkLayer.position.copy(shirt.position); inkLayer.receiveShadow = true; scene.add(inkLayer);
 
 // ---------- screen frame ----------
-const innerW = designW + 1.15, innerH = designH + 1.25, T = .2, FH = .16;
+const innerW = designW + 1.2, innerH = designH + 1.35, T = .18, FH = .15;
 const hinge = new THREE.Group(); scene.add(hinge);
 const frame = new THREE.Group(); hinge.add(frame);
-const restY = .012;
-hinge.position.set(0, restY, designCZ - innerH / 2 - T);
+const restY = .07;
+hinge.position.set(designCX, restY, designCZ - innerH / 2 - T);
 frame.position.z = innerH / 2 + T;
 
-const alu = new THREE.MeshStandardMaterial({ color: 0xbfc3c7, metalness: .92, roughness: .32 });
+const alu = new THREE.MeshStandardMaterial({ color: 0xc4c7cb, metalness: .95, roughness: .3 });
 const bar = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, FH, d), alu); m.position.set(x, FH / 2, z); m.castShadow = m.receiveShadow = true; frame.add(m); };
 bar(innerW + 2 * T, T, 0, -(innerH / 2 + T / 2));
 bar(innerW + 2 * T, T, 0, innerH / 2 + T / 2);
 bar(T, innerH, -(innerW / 2 + T / 2), 0);
 bar(T, innerH, innerW / 2 + T / 2, 0);
-// hinge clamps
 const clampMat = new THREE.MeshStandardMaterial({ color: 0x2b2b2e, metalness: .6, roughness: .4 });
-for (const x of [-1.2, 1.2]) { const c = new THREE.Mesh(new THREE.BoxGeometry(.5, .26, .34), clampMat); c.position.set(x, .13, -(innerH / 2 + T * .6)); c.castShadow = true; frame.add(c); }
+for (const x of [-1, 1]) { const c = new THREE.Mesh(new THREE.BoxGeometry(.45, .24, .32), clampMat); c.position.set(x, .12, -(innerH / 2 + T * .6)); c.castShadow = true; frame.add(c); }
 
-// mesh / stencil texture
 const MW = 1024, MH = Math.round(MW * innerH / innerW), ppw = MW / innerW;
 const mdw = designW * ppw, mdh = designH * ppw, mdx = (MW - mdw) / 2, mdy = (MH - mdh) / 2;
 const emulsion = mk(MW, MH);
 {
   const g = emulsion.getContext('2d');
-  g.fillStyle = '#4b3aa6'; g.fillRect(0, 0, MW, MH);
-  g.globalCompositeOperation = 'destination-out'; g.drawImage(design, mdx, mdy, mdw, mdh);
+  g.fillStyle = 'rgba(52,72,168,.88)'; g.fillRect(0, 0, MW, MH);
+  g.globalCompositeOperation = 'destination-out'; g.drawImage(imgStencil, mdx, mdy, mdw, mdh);
   g.globalCompositeOperation = 'source-over';
-  // tape around the edges
-  g.fillStyle = 'rgba(150,108,62,.95)'; const tp = 46;
+  g.fillStyle = 'rgba(150,108,62,.95)'; const tp = 52;
   g.fillRect(0, 0, MW, tp); g.fillRect(0, MH - tp, MW, tp); g.fillRect(0, 0, tp, MH); g.fillRect(MW - tp, 0, tp, MH);
 }
-const grid = mk(6, 6);
-{ const g = grid.getContext('2d'); g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(0, 0, 6, 1); g.fillRect(0, 0, 1, 6); }
-const meshCanvas = mk(MW, MH);
-const mctx = meshCanvas.getContext('2d');
-const gridPat = mctx.createPattern(grid, 'repeat');
-const meshTex = new THREE.CanvasTexture(meshCanvas);
-meshTex.colorSpace = THREE.SRGBColorSpace; meshTex.anisotropy = maxAniso;
+const inkClean = mk(prw * 3, prh * 3);
+{ const g = inkClean.getContext('2d'); g.drawImage(imgStencil, 0, 0, inkClean.width, inkClean.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = INK; g.fillRect(0, 0, inkClean.width, inkClean.height); }
+const grid = mk(6, 6); { const g = grid.getContext('2d'); g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(0, 0, 6, 1); g.fillRect(0, 0, 1, 6); }
+const meshCanvas = mk(MW, MH), mctx = meshCanvas.getContext('2d'), gridPat = mctx.createPattern(grid, 'repeat');
+const meshTex = new THREE.CanvasTexture(meshCanvas); meshTex.colorSpace = THREE.SRGBColorSpace; meshTex.anisotropy = maxAniso;
 const meshPlane = new THREE.Mesh(new THREE.PlaneGeometry(innerW, innerH),
   new THREE.MeshStandardMaterial({ map: meshTex, transparent: true, roughness: .55, side: THREE.DoubleSide, depthWrite: false }));
-meshPlane.rotation.x = -Math.PI / 2; meshPlane.position.y = .012; frame.add(meshPlane);
+meshPlane.rotation.x = -Math.PI / 2; meshPlane.position.y = .012; meshPlane.renderOrder = 2; frame.add(meshPlane);
 const meshLocalY = .012;
 
-// ink bead (travels with the frame)
+// ink bead – lumpy, glossy
 const beadLen = designW + .2;
-const bead = new THREE.Mesh(new THREE.CapsuleGeometry(.085, beadLen, 8, 24),
-  new THREE.MeshPhysicalMaterial({ color: INK, roughness: .18, clearcoat: 1, clearcoatRoughness: .1 }));
+const beadGeo = new THREE.CapsuleGeometry(.075, beadLen, 10, 32);
+{
+  beadGeo.computeVertexNormals(); const p = beadGeo.attributes.position, nr = beadGeo.attributes.normal, n = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    n.fromBufferAttribute(nr, i);
+    const d = fbm(p.getY(i) * 3.2, Math.atan2(p.getZ(i), p.getX(i)) * .8, 3) * .04;
+    p.setXYZ(i, p.getX(i) + n.x * d, p.getY(i) + n.y * d * .3, p.getZ(i) + n.z * d);
+  }
+  beadGeo.computeVertexNormals();
+}
+const bead = new THREE.Mesh(beadGeo, new THREE.MeshPhysicalMaterial({ color: INK, roughness: .2, clearcoat: 1, clearcoatRoughness: .1 }));
 bead.rotation.z = Math.PI / 2; bead.castShadow = true; frame.add(bead);
 
 // ---------- squeegee ----------
-const bladeW = designW + .5;
+const bladeW = designW + .45;
 const sq = new THREE.Group(); scene.add(sq);
 const sqInner = new THREE.Group(); sq.add(sqInner);
 {
-  const rubber = new THREE.Mesh(new THREE.BoxGeometry(bladeW, .24, .055), new THREE.MeshStandardMaterial({ color: 0x2f7d5d, roughness: .55 }));
-  rubber.position.y = .12;
-  const chan = new THREE.Mesh(new THREE.BoxGeometry(bladeW + .02, .1, .1), alu); chan.position.y = .27;
-  const wood = new THREE.Mesh(new THREE.BoxGeometry(bladeW + .12, .38, .075), new THREE.MeshStandardMaterial({ color: 0x6e4a2a, roughness: .7 }));
-  wood.position.y = .5;
-  const grip = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, bladeW * .55, 24), new THREE.MeshStandardMaterial({ color: 0x1b1a19, roughness: .6 }));
-  grip.rotation.z = Math.PI / 2; grip.position.y = .74;
+  const rubber = new THREE.Mesh(new THREE.BoxGeometry(bladeW, .22, .05), new THREE.MeshStandardMaterial({ color: 0x2f7d5d, roughness: .55 }));
+  rubber.position.y = .11;
+  const chan = new THREE.Mesh(new THREE.BoxGeometry(bladeW + .02, .09, .09), alu); chan.position.y = .25;
+  const wood = new THREE.Mesh(new THREE.BoxGeometry(bladeW + .1, .34, .07), new THREE.MeshStandardMaterial({ color: 0x6e4a2a, roughness: .7 }));
+  wood.position.y = .46;
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(.055, .055, bladeW * .55, 24), new THREE.MeshStandardMaterial({ color: 0x1b1a19, roughness: .6 }));
+  grip.rotation.z = Math.PI / 2; grip.position.y = .68;
   for (const m of [rubber, chan, wood, grip]) { m.castShadow = true; sqInner.add(m); }
 }
-sqInner.rotation.x = .3; // lean toward the pull direction
+sqInner.rotation.x = .3;
+const zStart = designCZ - designH / 2 - .3, zEnd = designCZ + designH / 2 + .3;
 
-const zStart = designCZ - designH / 2 - .28, zEnd = designCZ + designH / 2 + .28;
-
-// ---------- texture painting ----------
+// ---------- painting ----------
 let lastSweep = -1;
 function paint(sweepZ) {
-  // shirt
-  const ys = (sweepZ - shirtTopZ) / S;
-  const g = shirtCanvas.getContext('2d');
-  g.clearRect(0, 0, SW, SH); g.drawImage(shirtBase, 0, 0);
-  if (ys > DY) { g.save(); g.beginPath(); g.rect(0, 0, SW, ys); g.clip(); g.globalAlpha = .96; g.drawImage(inkPrint, DX, DY, DWs, DHs); g.restore(); }
-  shirtTex.needsUpdate = true;
-  // mesh
+  const ys = (sweepZ - shirtTopZ) / S;              // in shirt-texture pixels
+  ictx.clearRect(0, 0, sw, sh);
+  if (ys > DY) { ictx.save(); ictx.beginPath(); ictx.rect(0, 0, sw, ys); ictx.clip(); ictx.drawImage(imgInk, DX, DY, prw, prh); ictx.restore(); }
+  inkTex.needsUpdate = true;
   const ym = (sweepZ - (designCZ - innerH / 2)) * ppw;
   mctx.clearRect(0, 0, MW, MH);
   mctx.fillStyle = 'rgba(228,222,205,.22)'; mctx.fillRect(0, 0, MW, MH);
-  mctx.globalAlpha = .9; mctx.drawImage(emulsion, 0, 0); mctx.globalAlpha = 1;
+  mctx.globalAlpha = .92; mctx.drawImage(emulsion, 0, 0); mctx.globalAlpha = 1;
   if (ym > 0) {
     mctx.save(); mctx.beginPath(); mctx.rect(0, 0, MW, ym); mctx.clip();
-    mctx.fillStyle = 'rgba(196,87,42,.32)'; mctx.fillRect(46, 46, MW - 92, MH - 92);
+    mctx.fillStyle = 'rgba(38,69,47,.3)'; mctx.fillRect(52, 52, MW - 104, MH - 104);
     mctx.drawImage(inkClean, mdx, mdy, mdw, mdh);
     mctx.restore();
   }
@@ -405,21 +400,33 @@ function paint(sweepZ) {
 }
 paint(zStart - 1);
 
-// ---------- camera path ----------
+// ---------- post: depth of field (desktop) ----------
+let composer = null, bokeh = null;
+if (!isMobile) {
+  const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 });
+  composer = new EffectComposer(renderer, rt);
+  composer.addPass(new RenderPass(scene, camera));
+  bokeh = new BokehPass(scene, camera, { focus: 8, aperture: .001, maxblur: .005 });
+  composer.addPass(bokeh);
+  composer.addPass(new OutputPass());
+}
+
+// ---------- camera path (look targets relative to the print) ----------
+const Z = designCZ, SC = px2z(sy + sh / 2);
 const K = [
-  { p: 0,    pos: [7.2, 8.2, 9.4],  look: [0, .3, -.4] },
-  { p: .24,  pos: [3.6, 6.6, 6.8],  look: [0, 0, -.5] },
-  { p: .42,  pos: [-2.6, 5.4, 5.8], look: [0, .1, -.6] },
-  { p: .62,  pos: [-1.2, 4.6, 5.6], look: [0, .1, -.1] },
-  { p: .78,  pos: [2.8, 6.2, 6.2],  look: [0, .2, -.6] },
-  { p: 1,    pos: [0, 10.2, 4.6],   look: [0, 0, 1.25] },
+  { p: 0,   pos: [6.8, 8.0, Z + 9.6], look: [0, .3, Z + .4] },
+  { p: .24, pos: [3.2, 6.0, Z + 6.6], look: [0, 0, Z + .1] },
+  { p: .42, pos: [-2.4, 4.6, Z + 5.4], look: [0, .1, Z] },
+  { p: .62, pos: [-1.0, 3.9, Z + 5.0], look: [0, .1, Z + .4] },
+  { p: .78, pos: [2.6, 5.6, Z + 6.0], look: [0, .2, Z + .1] },
+  { p: 1,   pos: [0, 9.8, SC + 4.2], look: [0, 0, SC + 1.0] },
 ];
-const vPos = new THREE.Vector3(), vLook = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+const vPos = new THREE.Vector3(), vLook = new THREE.Vector3(), tA = new THREE.Vector3(), tB = new THREE.Vector3(), focusPt = new THREE.Vector3();
 function camAt(p) {
   let i = 0; while (i < K.length - 2 && p > K[i + 1].p) i++;
   const a = K[i], b = K[i + 1], t = ease(seg(p, a.p, b.p));
-  vPos.set(...a.pos).lerp(tmpA.set(...b.pos), t);
-  vLook.set(...a.look).lerp(tmpB.set(...b.look), t);
+  vPos.set(...a.pos).lerp(tA.set(...b.pos), t);
+  vLook.set(...a.look).lerp(tB.set(...b.look), t);
 }
 
 // ---------- scroll + pointer ----------
@@ -428,13 +435,11 @@ const readScroll = () => { const max = document.documentElement.scrollHeight - i
 addEventListener('scroll', readScroll, { passive: true }); readScroll();
 const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
 addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; });
-
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); readScroll();
+  renderer.setSize(innerWidth, innerHeight); if (composer) composer.setSize(innerWidth, innerHeight); readScroll();
 });
 
-// panels reveal
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .35 });
 document.querySelectorAll('.panel').forEach(el => io.observe(el));
 const hud = document.getElementById('hud'), hudItems = [...hud.querySelectorAll('div')];
@@ -447,44 +452,36 @@ function frameLoop() {
   prog += (target - prog) * (1 - Math.exp(-dt * 5));
   const p = prog;
 
-  // phases
-  const lower = ease(seg(p, .08, .22));          // frame comes down
-  const pour  = ease(seg(p, .2, .3));            // ink bead appears
-  const land  = ease(seg(p, .26, .34));          // squeegee lands
-  const pull  = seg(p, .34, .72);                // the stroke
-  const away  = ease(seg(p, .72, .8));           // squeegee off
-  const lift  = ease(seg(p, .77, .9));           // frame lifts
+  const lower = ease(seg(p, .08, .22));
+  const pour  = ease(seg(p, .2, .3));
+  const land  = ease(seg(p, .26, .34));
+  const pull  = seg(p, .34, .72);
+  const away  = ease(seg(p, .72, .8));
+  const lift  = ease(seg(p, .77, .9));
 
-  // frame
   const hover = (1 - lower) * (1.7 + Math.sin(time * 1.2) * .05);
-  hinge.position.y = restY + hover + lift * .08;
+  hinge.position.y = restY + hover + lift * .1;
   hinge.rotation.x = -(1 - lower) * .42 - lift * 1.42;
 
-  // squeegee
-  const pe = pull < 1 ? pull - Math.sin(pull * Math.PI * 2) * .025 : 1; // slight human hesitation
+  const pe = pull < 1 ? pull - Math.sin(pull * Math.PI * 2) * .025 : 1;
   const z = lerp(zStart, zEnd, clamp(pe));
   const meshWorldY = restY + meshLocalY;
   sq.position.set(
-    lerp(0, -4.2, away),
+    designCX + lerp(0, -4.2, away),
     lerp(meshWorldY + 1.6 + hover + Math.sin(time * 1.6) * .04, meshWorldY, land) + away * 1.8,
     z + away * .6
   );
   sq.rotation.z = Math.sin(time * 1.1) * .03 * (1 - land) + away * .5;
   sqInner.rotation.x = .3 + (1 - land) * .2 + pull * (1 - pull) * .25;
 
-  // ink bead (frame-local coordinates)
-  const beadZ = z + .2 - designCZ;
   const consumed = 1 - pull * .45;
   bead.visible = pour > .001;
-  bead.position.set(0, meshLocalY + .085 * consumed, beadZ);
-  bead.scale.set(consumed * pour, pour, consumed * pour); // x/z in capsule space = radius
-  bead.scale.y = Math.max(.001, pour);                    // y = length (rotated)
+  bead.position.set(0, meshLocalY + .075 * consumed, z + .19 - designCZ);
+  bead.scale.set(consumed * pour, Math.max(.001, pour), consumed * pour);
 
-  // paint ink
   const sweep = pull > 0 ? z : zStart - 1;
-  if (Math.abs(sweep - lastSweep) > .004) { paint(sweep); lastSweep = sweep; }
+  if (Math.abs(sweep - lastSweep) > .003) { paint(sweep); lastSweep = sweep; }
 
-  // camera
   camAt(p);
   const aspect = innerWidth / innerHeight;
   const f = aspect < 1 ? 1 + (1 / aspect - 1) * .6 : 1;
@@ -492,17 +489,22 @@ function frameLoop() {
   camera.position.copy(vLook).addScaledVector(vPos.sub(vLook), f);
   const shiftX = aspect > 1 ? ease(seg(p, .84, 1)) * Math.min(3.2, 1.6 * aspect) : 0;
   vLook.x += shiftX; camera.position.x += shiftX;
+  const shiftZ = aspect < 1 ? ease(seg(p, .84, 1)) * 1.9 : 0;
+  vLook.z += shiftZ; camera.position.z += shiftZ;
   camera.position.x += mouse.sx * .8; camera.position.y -= mouse.sy * .5;
   camera.lookAt(vLook);
 
-  // HUD
   const step = p < .2 ? 0 : p < .34 ? 1 : p < .74 ? 2 : 3;
   hudItems.forEach((el, i) => el.classList.toggle('on', i === step));
   hud.style.opacity = 1 - seg(p, .86, .94);
   const pct = Math.round(pull * 100);
   mbar.style.width = pct + '%'; mval.textContent = pct + '%';
 
-  renderer.render(scene, camera);
+  if (composer) {
+    if (land > .5 && away < .5) focusPt.copy(sq.position); else focusPt.set(designCX, 0, designCZ);
+    bokeh.uniforms.focus.value += (camera.position.distanceTo(focusPt) - bokeh.uniforms.focus.value) * .15;
+    composer.render();
+  } else renderer.render(scene, camera);
   requestAnimationFrame(frameLoop);
 }
 frameLoop();
