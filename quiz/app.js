@@ -40,7 +40,7 @@ let H,send,timer,hide,wait,closing=false,INST=0,passive=false;
 const READY=4000,secs=()=>H.quiz?60:30;
 function host(fresh){
  H=fresh?null:get('sq-host');
- if(!H||H.ver!==3||Date.now()-H.ts>216e5)H={ver:3,code:String(10000+Math.floor(Math.random()*90000)),v:'menu',quiz:0,i:0,run:rnd(),pl:[],ans:{},tm:{},log:[],ok:[],kick:[],tempo:true,mute:false};
+ if(!H||H.ver!==3||Date.now()-H.ts>216e5)H={ver:3,code:String(10000+Math.floor(Math.random()*90000)),v:'menu',quiz:0,i:0,run:rnd(),pl:[],ans:{},tm:{},log:[],ok:[],kick:[],speed:false,mute:false};
  INST=Date.now();awake();
  send=connect(H.code,['in','state'],(t,d)=>{if(passive)return;
   if(t==='state'){if(d.inst>INST)stop();return}
@@ -77,7 +77,7 @@ function count(){const r=ready(),n=r.filter(p=>has(H.ans,p.id)).length,e=documen
 // Kurz warten, damit Antworten in letzter Sekunde noch ankommen
 function finish(ms){if(closing)return;closing=true;clearInterval(timer);wait=setTimeout(reveal,ms)}
 function reveal(){if(H.v!=='q')return;const q=Q[H.quiz].qs[H.i],L={},K={},U=units(),T=H.T*1000;
- const pt=p=>!has(H.ans,p.id)||H.ans[p.id]!==q.r?0:H.tempo?Math.round(1000*(1-Math.min(1,H.tm[p.id]/T)/2)):1000;
+ const pt=p=>!has(H.ans,p.id)||H.ans[p.id]!==q.r?0:H.speed?Math.round(1000*(1-Math.min(1,H.tm[p.id]/T)/2)):1000;
  if(q.k==='c')U.forEach(u=>{u.m.forEach(p=>K[p.id]=has(H.ans,p.id)&&H.ans[p.id]===q.r?1:0);L[u.k]=Math.round(u.m.reduce((s,p)=>s+pt(p),0)/u.m.length)});
  if(q.k==='t')U.forEach(u=>{const y=u.m.length>1&&u.m.every(p=>has(H.ans,p.id)&&H.ans[p.id]===H.ans[u.m[0].id]);L[u.k]=y?1000:0;u.m.forEach(p=>K[p.id]=y?1:0)});
  if(q.k==='n'){const D=dist(q),ds=[...new Set(D.map(x=>x.d))];D.forEach(x=>{L[x.k]=x.d===ds[0]?1000:x.d===ds[1]&&U.length>2?500:0;x.m.forEach(p=>K[p.id]=L[x.k]?1:0)})}
@@ -92,10 +92,10 @@ function draw(){const G=Q[H.quiz],q=G.qs[H.i],N='<div class="net" id="net"></div
   ${m||!H.quiz?'':`<div class="grp">${[...Array(GMAX[H.quiz]).keys()].filter(g=>H.quiz===1||H.pl.some(p=>p.g===g)).map(g=>`<div><b>${H.quiz===1?TEAM[g]:'Paar '+(g+1)}</b><br>${H.pl.filter(p=>p.g===g).map(p=>esc(p.name)).join(', ')||'noch leer'}</div>`).join('')}</div>`}
   <p><b>${H.pl.length?H.pl.length+' dabei:':'Warte auf Mitspieler …'}</b> ${!m&&H.quiz&&H.pl.length?`${ready().length} haben ${H.quiz===1?'ein Team':'ein Paar'} gewählt.`:''}</p><div class="who">${H.pl.map(p=>`<button data-k="${esc(p.id)}" title="Entfernen">${esc(p.name)} ×</button>`).join('')}</div>
   ${m?`<div class="pick">${Q.map((g,k)=>`<button id="g${k}" style="background:var(${g.col})"><b>${g.name}</b>${g.sub}</button>`).join('')}</div>`:''}
-  <div class="row">${m?'<button id="neu">Neuer Code, alle entfernen</button>':'<button id="menu">Zurück</button>'}<button id="tempo">Punkte für Tempo: ${H.tempo?'an':'aus'}</button><button id="mute">Ton: ${H.mute?'aus':'an'}</button><span class="sp"></span>${m?'':`<button class="go" id="st" ${ready().length?'':'disabled'}>Los geht’s</button>`}</div>`;
+  <div class="row">${m?'<button id="neu">Neuer Code, alle entfernen</button>':'<button id="menu">Zurück</button>'}<button id="tempo">Punkte für Tempo: ${H.speed?'an':'aus'}</button><button id="mute">Ton: ${H.mute?'aus':'an'}</button><span class="sp"></span>${m?'':`<button class="go" id="st" ${ready().length?'':'disabled'}>Los geht’s</button>`}</div>`;
   all('[data-k]',e=>e.onclick=()=>{H.kick.push(e.dataset.k);H.pl=H.pl.filter(p=>p.id!==e.dataset.k);go({})});
   Q.forEach((g,k)=>on('g'+k,()=>{H.pl.forEach(p=>p.g=null);go({v:'lobby',quiz:k,i:0,run:rnd(),log:[],ok:[],ans:{},tm:{}})}));
-  on('tempo',()=>go({tempo:!H.tempo}));on('mute',()=>go({mute:!H.mute}));
+  on('tempo',()=>go({speed:!H.speed}));on('mute',()=>go({mute:!H.mute}));
   on('neu',()=>{send('state',{...pub(),v:'zu'});setTimeout(()=>{try{localStorage.removeItem('sq-host')}catch(e){}location.reload()},500)});
   on('menu',()=>go({v:'menu'}));on('st',()=>ask(0));return done()}
  if(H.v==='end'){const t=table(),P=[t[1],t[0],t[2]],R=[2,1,3],pl=x=>t.filter(y=>y[2]>x[2]).length+1;[523,659,784,1047].forEach((f,j)=>tone(f,j*.18,.5));
