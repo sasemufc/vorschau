@@ -31,6 +31,7 @@ const FLAGS={ch:()=>`<svg viewBox="0 0 320 320"><rect width="320" height="320" r
 kap:()=>`<svg viewBox="-8 -8 1036 616"><rect x="-8" y="-8" width="1036" height="616" rx="12" fill="#2b1238"/><rect width="1020" height="600" fill="#003893"/><rect y="300" width="1020" height="150" fill="#fff"/><rect y="350" width="1020" height="50" fill="#CF2027"/>${[...Array(10).keys()].map(i=>star(382.5+150*Math.sin(i*Math.PI/5),375-150*Math.cos(i*Math.PI/5),38,'#F7D116')).join('')}</svg>`,
 cur:()=>`<svg viewBox="-8 -8 916 616"><rect x="-8" y="-8" width="916" height="616" rx="12" fill="#2b1238"/><rect width="900" height="600" fill="#002B7F"/><rect y="375" width="900" height="75" fill="#F9E814"/>${star(100,100,50,'#fff')}${star(200,200,67,'#fff')}</svg>`};
 const picture=q=>q.svg?FLAGS[q.svg]():q.dots?dots(q.dots):q.pie?pie(q.pie):q.lines?lines():q.flag?flag(q.flag):q.e;
+const kids=c=>`<div class="kids ${c||''}"><img src="kind1.webp" alt=""><img src="kind2.webp" alt=""></div>`;
 const TEAM=['Team Rot','Team Blau'],GMAX=[0,2,8];
 const gname=(quiz,g,pl)=>quiz===1?TEAM[g]:pl.filter(p=>p.g===g).map(p=>p.name).join(' + ')||'Paar '+(g+1);
 
@@ -92,7 +93,7 @@ const ask=i=>i>14?go({v:'end'}):go({v:'ready',i,ans:{},tm:{}});
 const url=()=>location.origin+location.pathname+'#'+H.code;
 function draw(){const G=Q[H.quiz],q=G.qs[H.i],N='<div class="net" id="net"></div>',done=()=>net();
  if(H.v==='menu'||H.v==='lobby'){const r=qrcode(0,'M');r.addData(url());r.make();const m=H.v==='menu';
-  app.innerHTML=`${N}<h1>${m?'Familien-Schätzquiz':G.name}</h1><div class="join"><div class="qr">${r.createSvgTag({scalable:true,margin:0})}</div><div><p>Handy-Kamera auf das Bild halten. Oder Code eingeben:</p><div class="code">${H.code}</div><p>${esc(url().split('#')[0].replace(/^https?:\/\//,''))}</p></div></div>
+  app.innerHTML=`${N}<h1>${m?'Die Diana Quizshow':G.name}</h1><div class="join"><div class="qr">${r.createSvgTag({scalable:true,margin:0})}</div><div><p>Handy-Kamera auf das Bild halten. Oder Code eingeben:</p><div class="code">${H.code}</div><p>${esc(url().split('#')[0].replace(/^https?:\/\//,''))}</p></div>${kids('side')}</div>
   ${m||!H.quiz?'':`<div class="grp">${[...Array(GMAX[H.quiz]).keys()].filter(g=>H.quiz===1||H.pl.some(p=>p.g===g)).map(g=>`<div><b>${H.quiz===1?TEAM[g]:'Paar '+(g+1)}</b><br>${H.pl.filter(p=>p.g===g).map(p=>esc(p.name)).join(', ')||'noch leer'}</div>`).join('')}</div>`}
   <p><b>${H.pl.length?H.pl.length+' dabei:':'Warte auf Mitspieler …'}</b> ${!m&&H.quiz&&H.pl.length?`${ready().length} haben ${H.quiz===1?'ein Team':'ein Paar'} gewählt.`:''}</p><div class="who">${H.pl.map(p=>`<button data-k="${esc(p.id)}" title="Entfernen">${esc(p.name)} ×</button>`).join('')}</div>
   ${m?`<div class="pick">${Q.map((g,k)=>`<button id="g${k}" style="background:var(${g.col})"><b>${g.name}</b>${g.sub}</button>`).join('')}</div>`:''}
@@ -103,7 +104,7 @@ function draw(){const G=Q[H.quiz],q=G.qs[H.i],N='<div class="net" id="net"></div
   on('neu',()=>{send('state',{...pub(),v:'zu'});setTimeout(()=>{try{localStorage.removeItem('sq-host')}catch(e){}location.reload()},500)});
   on('menu',()=>go({v:'menu'}));on('st',()=>ask(0));return done()}
  if(H.v==='end'){const t=table(),P=[t[1],t[0],t[2]],R=[2,1,3],pl=x=>t.filter(y=>y[2]>x[2]).length+1;[523,659,784,1047].forEach((f,j)=>tone(f,j*.18,.5));
-  app.innerHTML=`${N}<h1>${G.name}: Das Podest</h1><div class="pod">${P.map((x,j)=>x?`<div class="p${R[j]}"><strong>${esc(x[1])}</strong><i><b>${pl(x)}</b>${x[2]} Punkte</i></div>`:'').join('')}</div>${t.length>3?`<p>${t.slice(3).map(x=>`${pl(x)}. ${esc(x[1])} (${x[2]})`).join(' &nbsp; ')}</p>`:''}<div class="row"><span class="sp"></span><button class="go" id="menu">Neues Quiz</button></div>`;on('menu',()=>go({v:'menu'}));return done()}
+  app.innerHTML=`${N}<div class="row"><h1>${G.name}: Das Podest</h1><span class="sp"></span>${kids('mini')}</div><div class="pod">${P.map((x,j)=>x?`<div class="p${R[j]}"><strong>${esc(x[1])}</strong><i><b>${pl(x)}</b>${x[2]} Punkte</i></div>`:'').join('')}</div>${t.length>3?`<p>${t.slice(3).map(x=>`${pl(x)}. ${esc(x[1])} (${x[2]})`).join(' &nbsp; ')}</p>`:''}<div class="row"><span class="sp"></span><button class="go" id="menu">Neues Quiz</button></div>`;on('menu',()=>go({v:'menu'}));return done()}
  if(H.v==='score'){const t=table(),m=Math.max(1,...t.map(x=>x[2])),L=H.log[H.i]||{};
   app.innerHTML=`${N}<h1>Rangliste</h1><div class="bars">${t.map(([k,n,p],j)=>`<div class="${p&&!j?'top':''}"><span>${j+1}. ${esc(n)}</span><i style="width:${p/m*100}%">${p}${L[k]?` <small>+${L[k]}</small>`:''}</i></div>`).join('')}</div><span class="sp"></span><div class="row"><button id="quit">Beenden</button><span class="sp"></span><button class="go" id="nx">Nächste Frage</button></div>`;on('nx',()=>ask(H.i+1));on('quit',()=>go({v:'menu'}));return done()}
  if(H.v==='ready'){app.innerHTML=`${N}<div class="row"><b>${G.name}, Frage ${H.i+1} von 15</b><span class="sp"></span><button id="quit">Beenden</button></div><div class="mid"><h2 class="q" style="font-size:clamp(36px,6.4vw,76px)">${q.q}</h2>${q.hint?`<p>${q.hint}</p>`:''}</div><div class="time"><i id="bar" class="load"></i></div>`;
@@ -142,10 +143,10 @@ function view(){const me=S&&S.pl.find(p=>p.id===M.id),bad=!online()||(S&&Date.no
  const mid=(a,b='',c='')=>{bg=c;app.innerHTML=`<div class="mid"${c?' style="color:#fff"':''}><b>${a}</b><p>${b}</p></div><div class="row"${c?' style="color:#fff"':''}><b>${esc(me?me.name:M.name)}</b></div>`};
  const key=S&&me?(S.quiz?'g'+me.g:M.id):'',t=S&&S.tab||[],row=t.find(x=>x[0]===key),pts=row?row[2]:0,place=t.filter(x=>x[2]>pts).length+1;
  if(S&&S.v==='zu')mid('Spiel beendet','Scanne den neuen Code auf dem Fernseher.');
- else if(!joined){app.innerHTML=`<h1>Familien-Schätzquiz</h1><label for="nm"><b>Dein Name</b></label><input id="nm" maxlength="14" autocomplete="off" value="${esc(M.name)}"><button class="go" id="ok">Mitspielen</button><div class="hands">${COL.map((c,i)=>hand(i+1,`var(${c})`)).join('')}</div>`;
+ else if(!joined){app.innerHTML=`<h1>Die Diana Quizshow</h1><label for="nm"><b>Dein Name</b></label><input id="nm" maxlength="14" autocomplete="off" value="${esc(M.name)}"><button class="go" id="ok">Mitspielen</button>${kids()}`;
   const f=()=>{const e=document.getElementById('nm'),v=e.value.trim();if(!v)return e.focus();e.blur();M.name=v;neu=true;joined=true;put('sq-me',M);awake();sync();view()};on('ok',f);document.getElementById('nm').onkeydown=e=>{if(e.key==='Enter')f()}}
  else if(!S||!me)mid('Einen Moment …','Ich suche das Spiel mit Code '+esc(M.code)+'.');
- else if(S.v==='menu')mid('Du bist dabei!','Siehst du deinen Namen auf dem Fernseher?');
+ else if(S.v==='menu')mid(kids('mini')+'Du bist dabei!','Siehst du deinen Namen auf dem Fernseher?');
  else if(pick){app.innerHTML=`<h1>${S.quiz===1?'Welches Team?':'Welches Paar?'}</h1><p>${S.quiz===1?'Tippe auf dein Team.':'Tippt beide auf die gleiche Nummer.'}</p><div class="big">${[...Array(GMAX[S.quiz]).keys()].map(g=>`<button data-g="${g}" aria-pressed="${me.g===g}" style="background:var(${COL[g%4]})">${S.quiz===1?TEAM[g]:'Paar '+(g+1)}<small>${S.pl.filter(p=>p.g===g).map(p=>esc(p.name)).join(', ')||'&nbsp;'}</small></button>`).join('')}</div>`;
   all('[data-g]',e=>e.onclick=()=>send('in',{t:'grp',id:M.id,g:+e.dataset.g}))}
  else if(S.v==='lobby')mid('Du bist dabei!','Gleich geht es los.');
@@ -166,7 +167,7 @@ function view(){const me=S&&S.pl.find(p=>p.id===M.id),bad=!online()||(S&&Date.no
 /* ---------- Start ---------- */
 function start(){const c=location.hash.slice(1);if(/^\d{5}$/.test(c))return phone(c);
  const old=get('sq-host');if(old&&old.ver===3&&Date.now()-old.ts<216e5)return host();
- app.innerHTML=`<h1>Familien-Schätzquiz</h1><p>Der Fernseher oder Laptop zeigt die Fragen. Geantwortet wird mit dem Handy.</p><div class="hands">${COL.map((c,i)=>hand(i+1,`var(${c})`)).join('')}</div><div class="pick"><button id="tv" style="background:var(--c1)"><b>Spiel starten</b>Auf dem Fernseher oder Laptop</button><button id="hd" style="background:var(--c2)"><b>Mitspielen</b>Auf dem Handy</button></div><div class="row" id="cd" hidden><input id="co" inputmode="numeric" maxlength="5" aria-label="Code" placeholder="Code vom Fernseher" style="background:#fff;padding:10px 16px;flex:1"><button class="go" id="ok">OK</button></div>`;
+ app.innerHTML=`<h1>Die Diana Quizshow</h1><p>Der Fernseher oder Laptop zeigt die Fragen. Geantwortet wird mit dem Handy.</p>${kids()}<div class="pick"><button id="tv" style="background:var(--c1)"><b>Spiel starten</b>Auf dem Fernseher oder Laptop</button><button id="hd" style="background:var(--c2)"><b>Mitspielen</b>Auf dem Handy</button></div><div class="row" id="cd" hidden><input id="co" inputmode="numeric" maxlength="5" aria-label="Code" placeholder="Code vom Fernseher" style="background:#fff;padding:10px 16px;flex:1"><button class="go" id="ok">OK</button></div>`;
  on('tv',()=>host(true));on('hd',()=>{document.getElementById('cd').hidden=false;document.getElementById('co').focus()});
  on('ok',()=>{const v=document.getElementById('co').value.trim();if(/^\d{5}$/.test(v))location.hash=v})}
 addEventListener('hashchange',()=>location.reload());start();
