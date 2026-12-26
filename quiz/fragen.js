@@ -47,4 +47,8 @@ const Q=[
 {k:'n',q:'Wie viele Zähne hat ein erwachsener Hund?',e:'🐕',v:42,u:'Zähne',x:'10 mehr als ein Mensch.'},
 {k:'c',q:'Was bedeutet der Name vom Berg Cheekha Dar?',e:'⛰️',a:['Weisser Wolf','Schwarzes Zelt','Grosser Vater','Altes Tor'],r:1,x:'So wird der kurdische Name meistens übersetzt.'},
 {k:'n',q:'Wie lang ist der Fluss Nil?',e:'🐊',v:6650,u:'km',x:'Etwa 6’650 km.'},
-{k:'t',q:'Denkt beide an ein Essen zum Frühstück',a:[["🍞", "Brot"], ["🍳", "Eier"], ["🧀", "Käse"], ["🍯", "Honig"], ["🥣", "Müesli"], ["🫒", "Oliven"]],e:'🤔🍳'}]}];
+{k:'t',q:'Denkt beide an ein Essen zum Frühstück',a:[["🍞", "Brot"], ["🍳", "Eier"], ["🧀", "Käse"], ["🍯", "Honig"], ["🥣", "Müesli"], ["🫒", "Oliven"]],e:'🤔🍳'}]},
+{name:'Probe',col:'--c4',sub:'3 leichte Fragen zum Üben. Die Punkte zählen nicht',unit:'Person',def:9,qs:[
+{k:'c',q:'Welches Tier macht «Miau»?',e:'🔊',a:['Hund','Katze','Kuh','Huhn'],r:1,x:'So geht es: Frage anschauen, im Handy antippen, fertig.'},
+{k:'n',q:'Wie viele Punkte siehst du?',dots:12,v:12,u:'Punkte',x:'Hier schreibt ihr eine Zahl. Wer am nächsten ist, bekommt am meisten Punkte.'},
+{k:'t',q:'Gleich denken: Wählt ein Essen',a:[["🍕","Pizza"],["🍔","Burger"],["🥗","Salat"],["🍝","Pasta"]],e:'🤔🍽️',x:'Hier zählt nur, ob jemand das Gleiche wählt. Bei den Paaren muss es euer Partner sein.'}]}];
