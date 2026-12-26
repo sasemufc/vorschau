@@ -1,6 +1,6 @@
 // Verbindung: Der Fernseher führt das Spiel und sendet den Stand. Handys senden nur Name, Gruppe und Antwort.
 const app=document.getElementById('app'),COL=['--c1','--c2','--c3','--c4'];
-const BROKERS=window.BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const BROKERS=window.BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'’');
 const rnd=()=>Math.random().toString(36).slice(2,12);
