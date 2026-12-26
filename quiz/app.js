@@ -26,7 +26,11 @@ const dots=n=>{let s=n*7919,o=[],t=0;const R=()=>(s=(s*16807)%2147483647)/214748
 const pie=p=>{const a=2*Math.PI*p/100-.6,P=t=>`${150+130*Math.cos(t)} ${150+130*Math.sin(t)}`;return `<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="130" fill="#fff"/><path d="M150 150L${P(-.6)}A130 130 0 ${p>50?1:0} 1 ${P(a)}Z" fill="var(--c1)"/></svg>`};
 const lines=()=>{const L=[[200,1],[218,-1],[206,0],[194,1]];return `<svg viewBox="0 0 420 280">${L.map(([w,d],i)=>{const y=40+i*66,x=210-w/2,z=210+w/2,g=26*d;return `<text x="8" y="${y+9}" font-size="28" font-weight="800" fill="#2b1238">${i+1}</text>${d?`<path d="M${x-g} ${y-18}L${x} ${y}L${x-g} ${y+18}M${z+g} ${y-18}L${z} ${y}L${z+g} ${y+18}" fill="none" stroke="#2b1238" stroke-width="5"/>`:''}<path d="M${x} ${y}H${z}" stroke="var(--c1)" stroke-width="7"/>`}).join('')}</svg>`};
 const flag=c=>`<svg viewBox="-3 -3 306 186"><rect x="-3" y="-3" width="306" height="186" rx="6" fill="#2b1238"/>${c.map((f,i)=>`<rect y="${i*60}" width="300" height="60" fill="${f}"/>`).join('')}</svg>`;
-const picture=q=>q.dots?dots(q.dots):q.pie?pie(q.pie):q.lines?lines():q.flag?flag(q.flag):q.e;
+const star=(x,y,r,f)=>`<polygon fill="${f}" points="${[...Array(10).keys()].map(i=>{const t=-Math.PI/2+i*Math.PI/5,q=i%2?r*.382:r;return (x+q*Math.cos(t)).toFixed(1)+','+(y+q*Math.sin(t)).toFixed(1)}).join(' ')}"/>`;
+const FLAGS={ch:()=>`<svg viewBox="0 0 320 320"><rect width="320" height="320" rx="8" fill="#DA291C"/><path d="M130 60h60v70h70v60h-70v70h-60v-70H60v-60h70z" fill="#fff"/></svg>`,
+kap:()=>`<svg viewBox="-8 -8 1036 616"><rect x="-8" y="-8" width="1036" height="616" rx="12" fill="#2b1238"/><rect width="1020" height="600" fill="#003893"/><rect y="300" width="1020" height="150" fill="#fff"/><rect y="350" width="1020" height="50" fill="#CF2027"/>${[...Array(10).keys()].map(i=>star(382.5+150*Math.sin(i*Math.PI/5),375-150*Math.cos(i*Math.PI/5),38,'#F7D116')).join('')}</svg>`,
+cur:()=>`<svg viewBox="-8 -8 916 616"><rect x="-8" y="-8" width="916" height="616" rx="12" fill="#2b1238"/><rect width="900" height="600" fill="#002B7F"/><rect y="375" width="900" height="75" fill="#F9E814"/>${star(100,100,50,'#fff')}${star(200,200,67,'#fff')}</svg>`};
+const picture=q=>q.svg?FLAGS[q.svg]():q.dots?dots(q.dots):q.pie?pie(q.pie):q.lines?lines():q.flag?flag(q.flag):q.e;
 const TEAM=['Team Rot','Team Blau'],GMAX=[0,2,8];
 const gname=(quiz,g,pl)=>quiz===1?TEAM[g]:pl.filter(p=>p.g===g).map(p=>p.name).join(' + ')||'Paar '+(g+1);
 
@@ -114,11 +118,9 @@ function draw(){const G=Q[H.quiz],q=G.qs[H.i],N='<div class="net" id="net"></div
  app.innerHTML=`${N}<h2 class="q">${q.q}</h2>${q.hint&&!o?`<p>${q.hint}</p>`:''}
  ${o?`<div class="pic sm">${mid}</div>`:`<div class="stage"><div class="clock" id="clk">${H.T}</div><div class="pic" id="pic">${mid}</div><div class="cnt"><b id="cnt">0</b>Antworten</div></div>`}
  ${q.k==='c'?`<div class="ans">${q.a.map((a,i)=>`<div class="${o?(i===q.r?'ok':'no'):''}" style="background:var(${COL[i]})">${hand(i+1,'#fff')}<span>${a}</span></div>`).join('')}</div>`:o?'':`<p><b>${q.k==='n'?'Schreib deine Zahl ins Handy.':'Nicht reden! Wählt im Handy. Die gleiche Wahl gibt Punkte.'}</b></p>`}
- ${res}<div class="row"><span>Frage ${H.i+1} von 15</span>${o?'':`${q.dots?'<button id="again">Nochmal zeigen</button>':''}<button id="more">+ 30 Sekunden</button>`}<button id="quit">Beenden</button><span class="sp"></span><button class="go" id="nx">${o?(H.i<14?'Weiter':'Zum Podest'):'Überspringen'}</button></div>`;
+ ${res}<div class="row"><span>Frage ${H.i+1} von 15</span>${o?'':`<button id="more">+ 30 Sekunden</button>`}<button id="quit">Beenden</button><span class="sp"></span><button class="go" id="nx">${o?(H.i<14?'Weiter':'Zum Podest'):'Überspringen'}</button></div>`;
  on('quit',()=>go({v:'menu'}));on('nx',()=>o?go({v:H.i<14?'score':'end'}):reveal());done();
  if(o)return;
- const P=document.getElementById('pic'),flash=()=>{clearTimeout(hide);P.style.visibility='visible';hide=setTimeout(()=>P.style.visibility='hidden',6000)};
- if(q.dots){flash();on('again',flash)}
  let last=-1;on('more',()=>{H.T+=30;push()});
  timer=setInterval(()=>{const l=Math.max(0,Math.ceil(H.T-(Date.now()-H.t0)/1000));if(l!==last){last=l;const c=document.getElementById('clk');c.textContent=l;c.classList.toggle('hot',l<=5);if(l<=5&&l)tone(880,0,.1);else if(l)tone(song[l%8]/2,0,.35,.06)}if(!l)finish(900)},200);count()}
 
