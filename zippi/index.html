@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Zippis Lieblings-Snake</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3b1248;--bg:#ff8fb8;--card:#fff}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.3 "Baloo 2",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+main{height:100%;height:100dvh;max-width:1100px;margin:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font-size:clamp(26px,5vw,44px);line-height:1.05;font-weight:800}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+#name{font-size:clamp(20px,3.4vw,30px);font-weight:800;line-height:1.05;overflow-wrap:anywhere;max-height:2.1em;overflow:hidden}
+button{font:inherit;color:inherit;border:0;border-radius:14px;background:var(--card);min-height:44px;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid #1668c7;outline-offset:2px}
+#stage{flex:1;position:relative;min-height:0;display:grid;place-items:center}
+canvas{display:block;border-radius:18px;touch-action:none}
+#over{position:absolute;inset:0;display:grid;place-items:center;padding:12px}#over[hidden]{display:none}
+#over>div{background:#fffffff2;border-radius:24px;padding:20px 26px;text-align:center;max-width:440px;width:100%}
+#over b{display:block;font-size:30px;line-height:1.1;font-weight:800;overflow-wrap:anywhere}#over p{margin:8px 0 14px}
+.go{background:var(--ink);color:#fff;font-size:22px;padding:10px 34px}
+#pad{display:none;grid-template-columns:repeat(4,1fr);gap:8px}#pad button{min-height:58px;font-size:24px;padding:0}
+@media(pointer:coarse){#pad{display:grid}}
+</style></head><body><main>
+<div class="row"><h1>Zippis Lieblings-Snake</h1><span class="sp"></span><button id="mode"></button><button id="snd"></button><button id="pau">Pause</button></div>
+<div class="row"><span id="name">Zippi</span><span class="sp"></span><span id="pts">Jimmys: 0</span><span id="best"></span></div>
+<div id="stage"><canvas id="c" aria-label="Spielfeld"></canvas><div id="over"><div><b id="ot">Hallo, ich bin Zippi!</b><p id="op">Hilf mir, Jimmy zu fangen. Mit jedem Jimmy wird mein Name länger. Wische auf dem Bild oder nimm die Pfeile.</p><button class="go" id="go">Los!</button></div></div></div>
+<div id="pad"><button data-d="-1,0" aria-label="Links">◀</button><button data-d="0,-1" aria-label="Hoch">▲</button><button data-d="0,1" aria-label="Runter">▼</button><button data-d="1,0" aria-label="Rechts">▶</button></div>
+</main><script>
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('zippi-'+k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem('zippi-'+k,JSON.stringify(v))}catch(e){}};
+let easy=load('easy',true),snd=load('snd',true),W=15,H=11,cell=30,G,run=false,last=0,acc=0,AC;
+const nameOf=n=>'Zi'+'p'.repeat(n-3)+'i',letter=(i,n)=>i===0?'Z':i===1||i===n-1?'i':'p';
+const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1],hit=(p,l)=>l.some(s=>eq(s,p));
+function tone(f,t,d){if(!snd)return;try{AC=AC||new AudioContext();AC.resume();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+function free(){const f=[];for(let a=0;a<W;a++)for(let b=0;b<H;b++)if(!hit([a,b],G.s)&&Math.abs(a-G.s[0][0])+Math.abs(b-G.s[0][1])>2)f.push([a,b]);if(!f.length)for(let a=0;a<W;a++)for(let b=0;b<H;b++)if(!hit([a,b],G.s))f.push([a,b]);return f.length?f[Math.random()*f.length|0]:null}
+function reset(){const r=$('stage').getBoundingClientRect(),k=r.width/r.height;W=k>1.2?19:k>.85?15:12;H=Math.max(9,Math.min(20,Math.floor(W/k)));
+ const y=H>>1;G={s:[0,1,2,3,4].map(i=>[5-i,y]),d:[1,0],q:[],n:0,t:0,dead:false};G.p=G.s.map(a=>[a[0]-1,a[1]]);G.j=free();G.jp=G.j;fit();info()}
+function fit(){const r=$('stage').getBoundingClientRect(),z=devicePixelRatio||1;cell=Math.floor(Math.min(r.width/W,r.height/H));cv.style.width=cell*W+'px';cv.style.height=cell*H+'px';cv.width=cell*W*z;cv.height=cell*H*z;x.setTransform(z,0,0,z,0,0)}
+function info(){$('name').textContent=nameOf(G.s.length);$('pts').textContent='Jimmys: '+G.n;const b=load('best',0);$('best').textContent=b?'Rekord: '+b:'';$('mode').textContent=easy?'Leicht':'Schwierig';$('snd').textContent=snd?'Ton an':'Ton aus';$('pau').textContent=run?'Pause':'Weiter';$('pau').disabled=!$('go').dataset.on}
+const speed=()=>Math.max(easy?130:85,(easy?230:165)-G.n*3);
+function step(){
+ if(G.q.length)G.d=G.q.shift();
+ let h=[G.s[0][0]+G.d[0],G.s[0][1]+G.d[1]];const out=h[0]<0||h[1]<0||h[0]>=W||h[1]>=H;
+ if(out){if(!easy)return end();h=[(h[0]+W)%W,(h[1]+H)%H]}
+ const eat=G.j&&eq(h,G.j);if(hit(h,eat?G.s:G.s.slice(0,-1)))return end();
+ G.p=G.s.map(a=>a);G.s=[h,...G.s];if(eat)G.p.push(G.p[G.p.length-1]);else G.s.pop();
+ G.t++;G.jp=G.j;
+ if(eat){G.n++;tone(520,0,.1);tone(780,.08,.14);G.j=free();G.jp=G.j;if(G.n>load('best',0))save('best',G.n);info();if(!G.j)return end(true)}
+ else if(G.t%(easy?4:3)===0){ // Jimmy läuft weg, aber langsamer als Zippi
+  const o=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[G.j[0]+d[0],G.j[1]+d[1]]).filter(c=>c[0]>=0&&c[1]>=0&&c[0]<W&&c[1]<H&&!hit(c,G.s));
+  if(o.length){const f=c=>Math.abs(c[0]-h[0])+Math.abs(c[1]-h[1]);G.j=Math.random()<.55?o.sort((a,b)=>f(b)-f(a))[0]:o[Math.random()*o.length|0]}}}
+function end(win){run=false;G.dead=true;tone(300,0,.2);tone(200,.18,.35);over(win?'Unglaublich! Alles voll!':'Autsch!',`Du bist jetzt ${nameOf(G.s.length)} und hast ${G.n} ${G.n===1?'Jimmy':'Jimmys'} gefangen.${G.n&&G.n>=load('best',0)?' Das ist dein Rekord!':''}`,'Nochmal!');delete $('go').dataset.on;info()}
+function over(t,p,b){$('ot').textContent=t;$('op').textContent=p;$('go').textContent=b;$('over').hidden=false}
+function play(){if(G.dead||!$('go').dataset.on)reset();$('go').dataset.on=1;$('over').hidden=true;run=true;last=performance.now();acc=0;tone(660,0,.08);info()}
+function pause(){if(!run)return;run=false;over('Pause','Zippi macht ein Nickerchen.','Weiter');info()}
+function turn(d){if(!run)return;const l=G.q.length?G.q[G.q.length-1]:G.d;if(G.q.length<2&&l[0]+d[0]!==0||G.q.length<2&&l[1]+d[1]!==0){if(!eq(l,d))G.q.push(d)}}
+function man(px,py,t){const u=cell,sw=Math.sin(t/90)*.13*u,near=G.j&&Math.abs(G.j[0]-G.s[0][0])+Math.abs(G.j[1]-G.s[0][1])<4;x.save();x.translate(px,py);x.lineCap='round';
+ x.strokeStyle='#23408f';x.lineWidth=u*.13;x.beginPath();x.moveTo(-u*.08,u*.16);x.lineTo(-u*.1+sw,u*.43);x.moveTo(u*.08,u*.16);x.lineTo(u*.1-sw,u*.43);x.stroke();
+ x.strokeStyle='#ffcf9e';x.lineWidth=u*.1;x.beginPath();x.moveTo(-u*.15,-u*.02);x.lineTo(-u*.32,near?-u*.25:u*.1+sw*.5);x.moveTo(u*.15,-u*.02);x.lineTo(u*.32,near?-u*.25:u*.1-sw*.5);x.stroke();
+ x.fillStyle='#e8322e';x.beginPath();x.roundRect(-u*.18,-u*.1,u*.36,u*.32,u*.09);x.fill();
+ x.fillStyle='#ffcf9e';x.beginPath();x.arc(0,-u*.27,u*.19,0,7);x.fill();x.fillStyle='#5a2d0c';x.beginPath();x.arc(0,-u*.31,u*.19,Math.PI,0);x.fill();
+ x.fillStyle='#3b1248';x.beginPath();x.arc(-u*.07,-u*.25,u*.028,0,7);x.arc(u*.07,-u*.25,u*.028,0,7);x.fill();x.beginPath();if(near)x.arc(0,-u*.16,u*.045,0,7);else x.arc(0,-u*.2,u*.06,.2,Math.PI-.2);near?x.fill():(x.strokeStyle='#3b1248',x.lineWidth=u*.025,x.stroke());
+ x.restore();const s=near?'Hilfe!':'Jimmy',f=Math.max(12,u*.36);x.font=`800 ${f}px "Baloo 2",sans-serif`;x.textAlign='center';x.textBaseline='middle';const w=x.measureText(s).width/2+5,cx=Math.max(w,Math.min(cell*W-w,px)),cy=py-u*.72<f*.6?py+u*.75:py-u*.72;x.fillStyle='#fff';x.beginPath();x.roundRect(cx-w,cy-f*.55,w*2,f*1.1,f*.4);x.fill();x.fillStyle='#3b1248';x.fillText(s,cx,cy+f*.06)}
+function draw(now){const u=cell,t=run?Math.min(1,acc/speed()):G.dead||G.t?1:0;
+ for(let a=0;a<W;a++)for(let b=0;b<H;b++){x.fillStyle=(a+b)%2?'#bfe88a':'#b2e07a';x.fillRect(a*u,b*u,u,u)}
+ const n=G.s.length,C=i=>`hsl(${268-Math.min(i,n-1)/n*60} 72% ${46+i%2*5}%)`;
+ // Position zwischen zwei Feldern; am Rand wird die Schlange auf beiden Seiten gezeichnet
+ const P=G.s.map((s,i)=>{const p=G.p[i]||s;let dx=s[0]-p[0],dy=s[1]-p[1];if(Math.abs(dx)>1)dx=-Math.sign(dx);if(Math.abs(dy)>1)dy=-Math.sign(dy);return[(s[0]-dx*(1-t)+.5)*u,(s[1]-dy*(1-t)+.5)*u]});
+ const M=[];P.forEach((p,i)=>{for(const ox of[0,W*u,-W*u])for(const oy of[0,H*u,-H*u]){const q=[p[0]+ox,p[1]+oy];if(q[0]>-u&&q[0]<(W+1)*u&&q[1]>-u&&q[1]<(H+1)*u)M.push([i,q])}});
+ if(G.j){let a=G.jp||G.j,k=Math.min(1,((G.t%(easy?4:3))+t)/1);if(eq(a,G.j))k=1;man((a[0]+(G.j[0]-a[0])*k+.5)*u,(a[1]+(G.j[1]-a[1])*k+.5)*u,now)}
+ x.textAlign='center';x.textBaseline='middle';
+ for(let m=M.length-1;m>=0;m--){const[i,q]=M[m],r=u*(i?.45:.54);x.fillStyle='#2b123833';x.beginPath();x.arc(q[0]+u*.04,q[1]+u*.08,r,0,7);x.fill();x.fillStyle=C(i);x.beginPath();x.arc(q[0],q[1],r,0,7);x.fill();
+  if(!i){const d=G.d,ex=-d[1],ey=d[0];x.strokeStyle='#e8322e';x.lineWidth=u*.08;x.lineCap='round';if(now%900<350){x.beginPath();x.moveTo(q[0]+d[0]*u*.5,q[1]+d[1]*u*.5);x.lineTo(q[0]+d[0]*u*.78,q[1]+d[1]*u*.78);x.stroke()}
+   for(const k of[-1,1]){const a=q[0]+ex*k*u*.3+d[0]*u*.32,b=q[1]+ey*k*u*.3+d[1]*u*.32;x.fillStyle='#fff';x.beginPath();x.arc(a,b,u*.17,0,7);x.fill();x.fillStyle='#2b1238';x.beginPath();x.arc(a+d[0]*u*.05,b+d[1]*u*.05,u*(G.dead?.03:.085),0,7);x.fill()}}
+  x.fillStyle='#fff';x.font=`800 ${u*(i?.66:.6)}px "Baloo 2",sans-serif`;const o=i?0:-u*.1;x.fillText(letter(i,n),q[0]+G.d[0]*o,q[1]+G.d[1]*o+u*.05)}}
+function loop(now){if(run){acc+=Math.min(200,now-last);while(run&&acc>=speed()){acc-=speed();step()}}last=now;draw(now);requestAnimationFrame(loop)}
+$('go').onclick=play;$('pau').onclick=()=>run?pause():play();$('snd').onclick=()=>{snd=!snd;save('snd',snd);info()};
+$('mode').onclick=()=>{easy=!easy;save('easy',easy);run=false;delete $('go').dataset.on;reset();over(easy?'Leicht':'Schwierig',easy?'Zippi kann durch die Wand und ist gemütlich unterwegs.':'Die Wand tut weh, und Zippi ist schnell.','Los!');info()};
+document.querySelectorAll('[data-d]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();turn(b.dataset.d.split(',').map(Number))});
+addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];if(d){e.preventDefault();turn(d)}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();run?pause():play()}});
+let sx,sy;cv.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(sx==null)return;const a=e.clientX-sx,b=e.clientY-sy;if(Math.max(Math.abs(a),Math.abs(b))<22)return;turn(Math.abs(a)>Math.abs(b)?[Math.sign(a),0]:[0,Math.sign(b)]);sx=e.clientX;sy=e.clientY};cv.onpointerup=cv.onpointercancel=()=>sx=null;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('resize',()=>{if(!$('go').dataset.on&&!G.dead)reset();else fit()});
+reset();requestAnimationFrame(loop);
+</script></body></html>
