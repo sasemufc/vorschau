@@ -37,7 +37,7 @@ geo:()=>`<svg viewBox="-4 -4 308 208"><rect x="-4" y="-4" width="308" height="20
 ch:()=>`<svg viewBox="0 0 320 320"><rect width="320" height="320" rx="8" fill="#DA291C"/><path d="M130 60h60v70h70v60h-70v70h-60v-70H60v-60h70z" fill="#fff"/></svg>`,
 kap:()=>`<svg viewBox="-8 -8 1036 616"><rect x="-8" y="-8" width="1036" height="616" rx="12" fill="#2b1238"/><rect width="1020" height="600" fill="#003893"/><rect y="300" width="1020" height="150" fill="#fff"/><rect y="350" width="1020" height="50" fill="#CF2027"/>${[...Array(10).keys()].map(i=>star(382.5+150*Math.sin(i*Math.PI/5),375-150*Math.cos(i*Math.PI/5),38,'#F7D116')).join('')}</svg>`,
 cur:()=>`<svg viewBox="-8 -8 916 616"><rect x="-8" y="-8" width="916" height="616" rx="12" fill="#2b1238"/><rect width="900" height="600" fill="#002B7F"/><rect y="375" width="900" height="75" fill="#F9E814"/>${star(100,100,50,'#fff')}${star(200,200,67,'#fff')}</svg>`};
-const picture=q=>q.img?`<figure><img src="${q.img}" alt=""><figcaption>${q.by}</figcaption></figure>`:q.stars?stars(q.stars):q.svg?FLAGS[q.svg]():q.dots?dots(q.dots):q.pie?pie(q.pie,q.col):q.lines?lines():q.flag?flag(q.flag):q.e;
+const picture=q=>q.img?`<figure><img src="${q.img}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.outerHTML='${q.e}'"><figcaption><a href="${q.src}" target="_blank" rel="noopener">${q.by}</a></figcaption></figure>`:q.stars?stars(q.stars):q.svg?FLAGS[q.svg]():q.dots?dots(q.dots):q.pie?pie(q.pie,q.col):q.lines?lines():q.flag?flag(q.flag):q.e;
 const kids=c=>`<div class="kids ${c||''}"><img src="kind1.webp" alt=""><img src="kind2.webp" alt=""></div>`;
 // Redezeichen: 0 = nicht reden, 1 = reden erlaubt, 2 = im Team leise reden
 const TALK=['Nicht reden!','Reden erlaubt','Im Team leise reden'];
@@ -99,7 +99,9 @@ function reveal(){if(H.v!=='q')return;const q=Q[H.quiz].qs[H.i],L={},K={},U=unit
  H.log[H.i]=L;H.ok[H.i]=K;[523,659,784].forEach((f,j)=>tone(f,j*.1,.3));go({v:'open'})}
 const dist=q=>units().map(u=>({...u,a:u.m.filter(p=>has(H.ans,p.id)).map(p=>H.ans[p.id])})).filter(u=>u.a.length).map(u=>{const w=median(u.a);return{...u,w,d:Math.abs(w-q.v)}}).sort((a,b)=>a.d-b.d);
 function go(o){clearInterval(timer);clearTimeout(hide);clearTimeout(wait);closing=false;Object.assign(H,o);push();draw();scrollTo(0,0)}
-const ask=i=>i>last()?go({v:'end'}):go({v:'ready',i,ans:{},tm:{}});
+// Fotos vorausladen, damit sie sofort da sind
+const load=i=>{const q=Q[H.quiz].qs[i];if(q&&q.img)new Image().src=q.img};
+const ask=i=>i>last()?go({v:'end'}):(load(i),load(i+1),load(i+2),0)||go({v:'ready',i,ans:{},tm:{}});
 const url=()=>location.origin+location.pathname+'#'+H.code;
 function draw(){const G=Q[H.quiz],q=G.qs[H.i],N='<div class="net" id="net"></div>',done=()=>net();
  if(H.v==='menu'||H.v==='lobby'){const r=qrcode(0,'M');r.addData(url());r.make();const m=H.v==='menu';
@@ -122,7 +124,7 @@ function draw(){const G=Q[H.quiz],q=G.qs[H.i],N='<div class="net" id="net"></div
  const o=H.v==='open';let res='',mid=q.k==='t'&&o?'':picture(q);
  if(o){const U=units(),L=H.log[H.i]||{};
   if(q.k==='c'){const c=q.a.map((a,i)=>ready().filter(p=>H.ans[p.id]===i).length),m=Math.max(1,...c);
-   mid=`<div class="chart">${c.map((n,i)=>`<div><b>${n}${i===q.r?' ✓':''}</b><i style="height:${8+n/m*110}px;background:var(${COL[i]})"></i></div>`).join('')}</div>`;if(!q.e)mid=`<div class="duo">${picture(q)}${mid}</div>`}
+   mid=`<div class="chart">${c.map((n,i)=>`<div><b>${n}${i===q.r?' ✓':''}</b><i style="height:${8+n/m*110}px;background:var(${COL[i]})"></i></div>`).join('')}</div>`;if(!q.e||q.img)mid=`<div class="duo">${picture(q)}${mid}</div>`}
   if(q.k==='n')res=`<b>${solution(q)}</b>${dist(q).map(u=>`<p><strong>${esc(u.n)}: ${q.u?fmt(Math.round(u.w)):Math.round(u.w)}</strong> (+${L[u.k]||0})</p>`).join('')}`;
   if(q.k==='t')res=U.map(u=>`<p><strong>${esc(u.n)}:</strong> ${u.m.map(p=>has(H.ans,p.id)?esc(q.a[H.ans[p.id]].join(' ')):'–').join(' und ')} ${L[u.k]?'<strong>Gleich! +1000</strong>':''}</p>`).join('');
   if(res||q.x)res=`<div class="sol${q.k!=='c'&&U.length>5?' viel':''}">${res}${q.x?`<p>${q.x}</p>`:''}</div>`}
