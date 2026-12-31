@@ -23,15 +23,25 @@ let gone=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){gone=Date.now();return}awake();if(!online()||(!H&&Date.now()-gone>5000))redo()});
 const hand=(n,f)=>{const X=[34,52,70,86],H=[14,6,12,26];return `<svg viewBox="0 0 120 150" aria-hidden="true"><g fill="${f}"><rect x="38" y="112" width="48" height="38" rx="8"/><rect x="28" y="62" width="70" height="66" rx="24"/>${X.map((x,i)=>i<n?`<rect x="${x-6}" y="${H[i]}" width="15" height="72" rx="7.5"/>`:'').join('')}<rect x="25" y="82" width="46" height="18" rx="9" transform="rotate(${n==4?18:8} 40 88)"/></g><path d="M40 98q22 8 44-3" fill="none" stroke="#2b1238" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>${X.map((x,i)=>i>=n?`<rect x="${x-6}" y="58" width="15" height="28" rx="7.5" fill="${f}" stroke="#2b1238" stroke-opacity=".35" stroke-width="2.5"/>`:'').join('')}</svg>`};
 const dots=n=>{let s=n*7919,o=[],t=0;const R=()=>(s=(s*16807)%2147483647)/2147483647;while(o.length<n&&t++<99999){const x=14+R()*572,y=14+R()*272;if(o.every(p=>(p[0]-x)**2+(p[1]-y)**2>330))o.push([x,y])}return `<svg viewBox="0 0 600 300" data-n="${o.length}">${o.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="7.5" fill="var(${COL[i%4]})"/>`).join('')}</svg>`};
-const pie=p=>{const a=2*Math.PI*p/100-.6,P=t=>`${150+130*Math.cos(t)} ${150+130*Math.sin(t)}`;return `<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="130" fill="#fff"/><path d="M150 150L${P(-.6)}A130 130 0 ${p>50?1:0} 1 ${P(a)}Z" fill="var(--c1)"/></svg>`};
+const pie=(p,col='--c1')=>{const a=2*Math.PI*p/100-.6,P=t=>`${150+130*Math.cos(t)} ${150+130*Math.sin(t)}`;return `<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="130" fill="#fff"/><path d="M150 150L${P(-.6)}A130 130 0 ${p>50?1:0} 1 ${P(a)}Z" fill="var(${col})"/></svg>`};
 const lines=()=>{const L=[[200,1],[218,-1],[206,0],[194,1]];return `<svg viewBox="0 0 420 280">${L.map(([w,d],i)=>{const y=40+i*66,x=210-w/2,z=210+w/2,g=26*d;return `<text x="8" y="${y+9}" font-size="28" font-weight="800" fill="#2b1238">${i+1}</text>${d?`<path d="M${x-g} ${y-18}L${x} ${y}L${x-g} ${y+18}M${z+g} ${y-18}L${z} ${y}L${z+g} ${y+18}" fill="none" stroke="#2b1238" stroke-width="5"/>`:''}<path d="M${x} ${y}H${z}" stroke="var(--c1)" stroke-width="7"/>`}).join('')}</svg>`};
 const flag=c=>`<svg viewBox="-3 -3 306 186"><rect x="-3" y="-3" width="306" height="186" rx="6" fill="#2b1238"/>${c.map((f,i)=>`<rect y="${i*60}" width="300" height="60" fill="${f}"/>`).join('')}</svg>`;
 const star=(x,y,r,f)=>`<polygon fill="${f}" points="${[...Array(10).keys()].map(i=>{const t=-Math.PI/2+i*Math.PI/5,q=i%2?r*.382:r;return (x+q*Math.cos(t)).toFixed(1)+','+(y+q*Math.sin(t)).toFixed(1)}).join(' ')}"/>`;
-const FLAGS={ch:()=>`<svg viewBox="0 0 320 320"><rect width="320" height="320" rx="8" fill="#DA291C"/><path d="M130 60h60v70h70v60h-70v70h-60v-70H60v-60h70z" fill="#fff"/></svg>`,
+const stars=n=>{let s=n*7919,o=[],t=0;const R=()=>(s=(s*16807)%2147483647)/2147483647;while(o.length<n&&t++<99999){const x=16+R()*568,y=16+R()*268;if(o.every(p=>(p[0]-x)**2+(p[1]-y)**2>480))o.push([x,y])}return `<svg viewBox="0 0 600 300" data-n="${o.length}"><rect width="600" height="300" rx="16" fill="#1d1147"/>${o.map(p=>star(p[0],p[1],10,'#ffe14d')).join('')}</svg>`};
+const FLAGS={circ:()=>{const L=[[40,8,13],[42,9,14],[46,32,6],[41,8,13]];return `<svg viewBox="0 0 880 260">${L.map(([r,s,n],i)=>{const x=110+i*220;return `<circle cx="${x}" cy="105" r="${r}" fill="var(--c1)"/>${[...Array(n).keys()].map(k=>{const t=k*2*Math.PI/n,d=r+s+7;return `<circle cx="${(x+d*Math.cos(t)).toFixed(1)}" cy="${(105+d*Math.sin(t)).toFixed(1)}" r="${s}" fill="var(--c2)"/>`}).join('')}<text x="${x}" y="250" text-anchor="middle" font-size="36" font-weight="800" fill="#2b1238">${i+1}</text>`}).join('')}</svg>`},
+glas:()=>`<svg viewBox="0 0 240 300"><rect x="50" y="${20+260*.45}" width="140" height="${260*.55}" fill="var(--c2)"/><path d="M45 14v266a6 6 0 0 0 6 6h138a6 6 0 0 0 6-6V14" fill="none" stroke="#2b1238" stroke-width="10" stroke-linecap="round"/></svg>`,
+quad:()=>`<svg viewBox="0 0 300 300"><rect x="6" y="6" width="288" height="288" fill="#fff" stroke="#2b1238" stroke-width="8"/><path d="M102 6v288M198 6v288M6 102h288M6 198h288" stroke="#2b1238" stroke-width="8"/></svg>`,
+jam:()=>`<svg viewBox="-6 -6 612 312"><rect x="-6" y="-6" width="612" height="312" rx="8" fill="#2b1238"/><rect width="600" height="300" fill="#009B3A"/><path d="M0 0L300 150L0 300zM600 0L300 150L600 300z" fill="#000"/><svg width="600" height="300"><path d="M0 0L600 300M600 0L0 300" stroke="#FED100" stroke-width="50"/></svg></svg>`,
+ban:()=>`<svg viewBox="-6 -6 512 312"><rect x="-6" y="-6" width="512" height="312" rx="8" fill="#2b1238"/><rect width="500" height="300" fill="#006A4E"/><circle cx="225" cy="150" r="100" fill="#F42A41"/></svg>`,
+geo:()=>`<svg viewBox="-4 -4 308 208"><rect x="-4" y="-4" width="308" height="208" rx="6" fill="#2b1238"/><rect width="300" height="200" fill="#fff"/><path d="M130 0h40v80h130v40H170v80h-40v-80H0V80h130z" fill="#e8112d"/>${[[65,40],[235,40],[65,160],[235,160]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M-6 -21h12q-3 9-2 17q8 1 17-2v12q-9-3-17-2q-1 8 2 17h-12q3-9 2-17q-8-1-17 2v-12q9 3 17 2q1-8-2-17z" fill="#e8112d"/>`).join('')}</svg>`,
+ch:()=>`<svg viewBox="0 0 320 320"><rect width="320" height="320" rx="8" fill="#DA291C"/><path d="M130 60h60v70h70v60h-70v70h-60v-70H60v-60h70z" fill="#fff"/></svg>`,
 kap:()=>`<svg viewBox="-8 -8 1036 616"><rect x="-8" y="-8" width="1036" height="616" rx="12" fill="#2b1238"/><rect width="1020" height="600" fill="#003893"/><rect y="300" width="1020" height="150" fill="#fff"/><rect y="350" width="1020" height="50" fill="#CF2027"/>${[...Array(10).keys()].map(i=>star(382.5+150*Math.sin(i*Math.PI/5),375-150*Math.cos(i*Math.PI/5),38,'#F7D116')).join('')}</svg>`,
 cur:()=>`<svg viewBox="-8 -8 916 616"><rect x="-8" y="-8" width="916" height="616" rx="12" fill="#2b1238"/><rect width="900" height="600" fill="#002B7F"/><rect y="375" width="900" height="75" fill="#F9E814"/>${star(100,100,50,'#fff')}${star(200,200,67,'#fff')}</svg>`};
-const picture=q=>q.svg?FLAGS[q.svg]():q.dots?dots(q.dots):q.pie?pie(q.pie):q.lines?lines():q.flag?flag(q.flag):q.e;
+const picture=q=>q.img?`<figure><img src="${q.img}" alt=""><figcaption>${q.by}</figcaption></figure>`:q.stars?stars(q.stars):q.svg?FLAGS[q.svg]():q.dots?dots(q.dots):q.pie?pie(q.pie,q.col):q.lines?lines():q.flag?flag(q.flag):q.e;
 const kids=c=>`<div class="kids ${c||''}"><img src="kind1.webp" alt=""><img src="kind2.webp" alt=""></div>`;
+// Redezeichen: 0 = nicht reden, 1 = reden erlaubt, 2 = im Team leise reden
+const TALK=['Nicht reden!','Reden erlaubt','Im Team leise reden'];
+const talk=(t,c='')=>`<div class="talk t${t} ${c}"><svg viewBox="0 0 64 64" aria-hidden="true">${t?'<path d="M10 8h44a7 7 0 0 1 7 7v24a7 7 0 0 1-7 7H32L18 59V46h-8a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7z" fill="#fff"/><g fill="#0b7a53"><circle cx="18" cy="27" r="5"/><circle cx="32" cy="27" r="5"/><circle cx="46" cy="27" r="5"/></g>':'<circle cx="32" cy="32" r="29" fill="#fff"/><path d="M14 33q9-11 18-5q9-6 18 5q-9 13-18 13t-18-13z" fill="#d81e5b"/><path d="M14 33q18 5 36 0" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 12L52 52" stroke="#2b1238" stroke-width="7" stroke-linecap="round"/>'}</svg><b>${TALK[t]}</b></div>`;
 const TEAM=['Team Rot','Team Blau'],GMAX=[0,2,8];
 const gname=(quiz,g,pl)=>quiz===1?TEAM[g]:pl.filter(p=>p.g===g).map(p=>p.name).join(' + ')||'Paar '+(g+1);
 
@@ -42,7 +52,7 @@ const song=[262,330,392,330,294,349,440,349];
 
 /* ---------- Fernseher ---------- */
 let H,send,timer,hide,wait,closing=false,INST=0,passive=false;
-const READY=4000,solo=()=>H.quiz===0||H.quiz===3,secs=()=>H.quiz?60:30,last=()=>Q[H.quiz].qs.length-1;
+const READY=4000,solo=()=>H.quiz===0||H.quiz===3,secs=()=>Q[H.quiz].qs[H.i].stars?20:H.quiz?60:30,may=()=>H.quiz===1?2:H.quiz===2&&Q[2].qs[H.i].k!=='t'?1:0,last=()=>Q[H.quiz].qs.length-1;
 function host(fresh){
  H=fresh?null:get('sq-host');
  if(!H||H.ver!==3||Date.now()-H.ts>216e5)H={ver:3,code:String(10000+Math.floor(Math.random()*90000)),v:'menu',quiz:0,i:0,run:rnd(),pl:[],ans:{},tm:{},log:[],ok:[],kick:[],speed:false,mute:false};
@@ -56,7 +66,7 @@ function host(fresh){
 // Dasselbe Spiel ist in einem neueren Fenster offen: dieses hier hält still.
 function stop(){passive=true;clearInterval(timer);clearTimeout(hide);clearTimeout(wait);nets.forEach(c=>c.end(true));app.innerHTML='<h1>Das Spiel läuft in einem anderen Fenster</h1><div class="row"><button class="go" id="here">Hier weiterspielen</button></div>';on('here',()=>location.reload())}
 const net=()=>{const e=document.getElementById('net');if(e)e.textContent=online()?'':'Verbindung wird aufgebaut … Das dauert bis zu 10 Sekunden.'};
-const pub=()=>{const q=Q[H.quiz].qs[H.i],o=H.v==='open';return{n:Date.now(),inst:INST,run:H.run,v:H.v,quiz:solo()?0:H.quiz,i:H.i,pl:H.pl,ans:Object.keys(H.ans),kick:H.kick,q:H.v==='q'||H.v==='ready'?{k:q.k,q:q.q,a:q.a,u:q.u}:null,gain:o?H.log[H.i]:null,ok:o?H.ok[H.i]:null,sol:o?solution(q):'',tab:table()}};
+const pub=()=>{const q=Q[H.quiz].qs[H.i],o=H.v==='open';return{n:Date.now(),inst:INST,run:H.run,v:H.v,quiz:solo()?0:H.quiz,i:H.i,pl:H.pl,ans:Object.keys(H.ans),kick:H.kick,q:H.v==='q'||H.v==='ready'?{k:q.k,q:q.q,a:q.a,u:q.u,talk:may()}:null,gain:o?H.log[H.i]:null,ok:o?H.ok[H.i]:null,sol:o?solution(q):'',tab:table()}};
 const push=()=>{if(passive)return;H.ts=Date.now();put('sq-host',H);send&&send('state',pub())};
 const solution=q=>q.k==='c'?q.a[q.r]:q.k==='n'?fmt(q.v)+' '+q.u:'';
 const units=()=>solo()?H.pl.map(p=>({k:p.id,n:p.name,m:[p]})):[...Array(GMAX[H.quiz]).keys()].map(g=>({k:'g'+g,n:gname(H.quiz,g,H.pl),m:H.pl.filter(p=>p.g===g)})).filter(u=>u.m.length);
@@ -107,7 +117,7 @@ function draw(){const G=Q[H.quiz],q=G.qs[H.i],N='<div class="net" id="net"></div
   app.innerHTML=`${N}<div class="row"><h1>${G.name}: Das Podest</h1><span class="sp"></span>${kids('mini')}</div><div class="pod">${P.map((x,j)=>x?`<div class="p${R[j]}"><strong>${esc(x[1])}</strong><i><b>${pl(x)}</b>${x[2]} Punkte</i></div>`:'').join('')}</div>${t.length>3?`<p>${t.slice(3).map(x=>`${pl(x)}. ${esc(x[1])} (${x[2]})`).join(' &nbsp; ')}</p>`:''}<div class="row"><span class="sp"></span><button class="go" id="menu">${H.quiz===3?'Jetzt richtig spielen':'Neues Quiz'}</button></div>`;on('menu',()=>go({v:'menu'}));return done()}
  if(H.v==='score'){const t=table(),m=Math.max(1,...t.map(x=>x[2])),L=H.log[H.i]||{};
   app.innerHTML=`${N}<h1>Rangliste</h1><div class="bars">${t.map(([k,n,p],j)=>`<div class="${p&&!j?'top':''}"><span>${j+1}. ${esc(n)}</span><i style="width:${p/m*100}%">${p}${L[k]?` <small>+${L[k]}</small>`:''}</i></div>`).join('')}</div><span class="sp"></span><div class="row"><button id="quit">Beenden</button><span class="sp"></span><button class="go" id="nx">Nächste Frage</button></div>`;on('nx',()=>ask(H.i+1));on('quit',()=>go({v:'menu'}));return done()}
- if(H.v==='ready'){app.innerHTML=`${N}<div class="row"><b>${G.name}, Frage ${H.i+1} von ${last()+1}</b><span class="sp"></span><button id="quit">Beenden</button></div><div class="mid"><h2 class="q" style="font-size:clamp(36px,6.4vw,76px)">${q.q}</h2>${q.hint?`<p>${q.hint}</p>`:''}</div><div class="time"><i id="bar" class="load"></i></div>`;
+ if(H.v==='ready'){app.innerHTML=`${N}<div class="row"><b>${G.name}, Frage ${H.i+1} von ${last()+1}</b><span class="sp"></span><button id="quit">Beenden</button></div><div class="mid"><h2 class="q" style="font-size:clamp(36px,6.4vw,76px)">${q.q}</h2>${talk(may(),'gross')}</div><div class="time"><i id="bar" class="load"></i></div>`;
   on('quit',()=>go({v:'menu'}));wait=setTimeout(()=>go({v:'q',t0:Date.now(),T:secs()}),READY);return done()}
  const o=H.v==='open';let res='',mid=q.k==='t'&&o?'':picture(q);
  if(o){const U=units(),L=H.log[H.i]||{};
@@ -116,12 +126,13 @@ function draw(){const G=Q[H.quiz],q=G.qs[H.i],N='<div class="net" id="net"></div
   if(q.k==='n')res=`<b>${fmt(q.v)} ${q.u}</b>${dist(q).map(u=>`<p><strong>${esc(u.n)}: ${fmt(Math.round(u.w))}</strong> (+${L[u.k]||0})</p>`).join('')}`;
   if(q.k==='t')res=U.map(u=>`<p><strong>${esc(u.n)}:</strong> ${u.m.map(p=>has(H.ans,p.id)?esc(q.a[H.ans[p.id]].join(' ')):'–').join(' und ')} ${L[u.k]?'<strong>Gleich! +1000</strong>':''}</p>`).join('');
   if(res||q.x)res=`<div class="sol${q.k!=='c'&&U.length>5?' viel':''}">${res}${q.x?`<p>${q.x}</p>`:''}</div>`}
- app.innerHTML=`${N}<h2 class="q">${q.q}</h2>${q.hint&&!o?`<p>${q.hint}</p>`:''}
+ app.innerHTML=`${N}<div class="head"><h2 class="q">${q.q}</h2>${o?'':talk(may())}</div>
  ${o?`<div class="pic sm">${mid}</div>`:`<div class="stage"><div class="clock" id="clk">${H.T}</div><div class="pic" id="pic">${mid}</div><div class="cnt"><b id="cnt">0</b>Antworten</div></div>`}
- ${q.k==='c'?`<div class="ans">${q.a.map((a,i)=>`<div class="${o?(i===q.r?'ok':'no'):''}" style="background:var(${COL[i]})">${hand(i+1,'#fff')}<span>${a}</span></div>`).join('')}</div>`:o?'':`<p><b>${q.k==='n'?'Schreib deine Zahl ins Handy.':'Nicht reden! Wählt im Handy. Die gleiche Wahl gibt Punkte.'}</b></p>`}
+ ${q.k==='c'?`<div class="ans">${q.a.map((a,i)=>`<div class="${o?(i===q.r?'ok':'no'):''}" style="background:var(${COL[i]})">${hand(i+1,'#fff')}<span>${a}</span></div>`).join('')}</div>`:o?'':`<p><b>${q.k==='n'?'Schreib deine Zahl ins Handy.':'Wählt im Handy. Die gleiche Wahl gibt Punkte.'}</b></p>`}
  ${res}<div class="row"><span>Frage ${H.i+1} von ${last()+1}</span>${o?'':`<button id="more">+ 30 Sekunden</button>`}<button id="quit">Beenden</button><span class="sp"></span><button class="go" id="nx">${o?(H.i<last()?'Weiter':'Zum Podest'):'Überspringen'}</button></div>`;
  on('quit',()=>go({v:'menu'}));on('nx',()=>o?go({v:H.i<last()?'score':'end'}):reveal());done();
  if(o)return;
+ if(q.stars)hide=setTimeout(()=>{const e=document.querySelector('#pic svg');if(e)e.style.visibility='hidden'},10000);
  let was=-1;on('more',()=>{H.T+=30;push()});
  timer=setInterval(()=>{const l=Math.max(0,Math.ceil(H.T-(Date.now()-H.t0)/1000));if(l!==was){was=l;const c=document.getElementById('clk');c.textContent=l;c.classList.toggle('hot',l<=5);if(l<=5&&l)tone(880,0,.1);else if(l)tone(song[l%8]/2,0,.35,.06)}if(!l)finish(900)},200);count()}
 
@@ -150,14 +161,14 @@ function view(){const me=S&&S.pl.find(p=>p.id===M.id),bad=!online()||(S&&Date.no
  else if(pick){app.innerHTML=`<h1>${S.quiz===1?'Welches Team?':'Welches Paar?'}</h1><p>${S.quiz===1?'Tippe auf dein Team.':'Tippt beide auf die gleiche Nummer.'}</p><div class="big">${[...Array(GMAX[S.quiz]).keys()].map(g=>`<button data-g="${g}" aria-pressed="${me.g===g}" style="background:var(${COL[g%4]})">${S.quiz===1?TEAM[g]:'Paar '+(g+1)}<small>${S.pl.filter(p=>p.g===g).map(p=>esc(p.name)).join(', ')||'&nbsp;'}</small></button>`).join('')}</div>`;
   all('[data-g]',e=>e.onclick=()=>send('in',{t:'grp',id:M.id,g:+e.dataset.g}))}
  else if(S.v==='lobby')mid('Du bist dabei!','Gleich geht es los.');
- else if(S.v==='ready')mid('Frage '+(S.i+1),'Schau auf den Fernseher. Gleich kannst du antworten!');
+ else if(S.v==='ready')mid('Frage '+(S.i+1),'Schau auf den Fernseher. Gleich kannst du antworten!'+talk(S.q.talk));
  else if(S.v==='open'){const g=S.gain&&S.gain[key]||0,ok=S.ok&&S.ok[M.id],did=S.ans.includes(M.id);
   mid(ok?'Richtig!':did?(S.sol?'Leider falsch':'Nicht gleich'):'Zeit vorbei',`<strong style="font-size:34px">+${esc(g)}</strong><br>${S.sol?'Lösung: '+esc(S.sol)+'<br>':''}Platz ${place}, ${esc(pts)} Punkte`,ok?'var(--c3)':'var(--c1)')}
  else if(S.v==='score'){const j=t.findIndex(x=>x===row),a=t.filter(x=>x[2]>pts).pop();mid('Platz '+place,`${esc(pts)} Punkte${a?`<br>${esc(a[2]-pts)} Punkte hinter ${esc(a[1])}`:'<br>Du bist vorne!'}`)}
  else if(S.v==='end')mid(place===1?'Gewonnen!':'Platz '+place,`${esc(pts)} Punkte. Danke fürs Mitspielen!`,place===1?'var(--c3)':'var(--c2)');
  else if(sent)mid('Gesendet!','Warte auf die anderen …','var(--c2)');
  else{const q=S.q,run=S.run,i=S.i,tell=a=>{if(cur())return;mine={run,i,a};if(navigator.vibrate)navigator.vibrate(40);sync();view()};
-  const head=`<h2 class="q" style="font-size:24px">${esc(q.q)}</h2>`;
+  const head=`${talk(q.talk)}<h2 class="q" style="font-size:24px">${esc(q.q)}</h2>`;
   if(q.k==='n'){app.innerHTML=`${head}<label for="z"><b>Deine Zahl${q.u?' ('+esc(q.u)+')':''}</b></label><input id="z" inputmode="numeric" autocomplete="off"><button class="go" id="ok">Senden</button>`;
    const f=()=>{const e=document.getElementById('z'),v=val(e.value);if(v==null)return e.focus();e.blur();tell(v)};on('ok',f);document.getElementById('z').onkeydown=e=>{if(e.key==='Enter')f()}}
   else{app.innerHTML=`${head}<div class="big">${q.a.map((x,j)=>q.k==='c'?`<button data-a="${j}" style="background:var(${COL[j%4]})">${hand(j+1,'#fff')}${esc(x)}</button>`:`<button class="em" data-a="${j}"><b>${esc(x[0])}</b>${esc(x[1])}</button>`).join('')}</div>`;
