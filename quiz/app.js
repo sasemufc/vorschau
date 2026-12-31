@@ -68,7 +68,7 @@ function stop(){passive=true;clearInterval(timer);clearTimeout(hide);clearTimeou
 const net=()=>{const e=document.getElementById('net');if(e)e.textContent=online()?'':'Verbindung wird aufgebaut … Das dauert bis zu 10 Sekunden.'};
 const pub=()=>{const q=Q[H.quiz].qs[H.i],o=H.v==='open';return{n:Date.now(),inst:INST,run:H.run,v:H.v,quiz:solo()?0:H.quiz,i:H.i,pl:H.pl,ans:Object.keys(H.ans),kick:H.kick,q:H.v==='q'||H.v==='ready'?{k:q.k,q:q.q,a:q.a,u:q.u,talk:may()}:null,gain:o?H.log[H.i]:null,ok:o?H.ok[H.i]:null,sol:o?solution(q):'',tab:table()}};
 const push=()=>{if(passive)return;H.ts=Date.now();put('sq-host',H);send&&send('state',pub())};
-const solution=q=>q.k==='c'?q.a[q.r]:q.k==='n'?fmt(q.v)+' '+q.u:'';
+const solution=q=>q.k==='c'?q.a[q.r]:q.k==='n'?(q.u?fmt(q.v)+' '+q.u:String(q.v)):'';
 const units=()=>solo()?H.pl.map(p=>({k:p.id,n:p.name,m:[p]})):[...Array(GMAX[H.quiz]).keys()].map(g=>({k:'g'+g,n:gname(H.quiz,g,H.pl),m:H.pl.filter(p=>p.g===g)})).filter(u=>u.m.length);
 const table=()=>units().map(u=>[u.k,u.n,H.log.reduce((s,l)=>s+(l&&l[u.k]||0),0)]).sort((a,b)=>b[2]-a[2]);
 const median=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
@@ -123,7 +123,7 @@ function draw(){const G=Q[H.quiz],q=G.qs[H.i],N='<div class="net" id="net"></div
  if(o){const U=units(),L=H.log[H.i]||{};
   if(q.k==='c'){const c=q.a.map((a,i)=>ready().filter(p=>H.ans[p.id]===i).length),m=Math.max(1,...c);
    mid=`<div class="chart">${c.map((n,i)=>`<div><b>${n}${i===q.r?' ✓':''}</b><i style="height:${8+n/m*110}px;background:var(${COL[i]})"></i></div>`).join('')}</div>`;if(!q.e)mid=`<div class="duo">${picture(q)}${mid}</div>`}
-  if(q.k==='n')res=`<b>${fmt(q.v)} ${q.u}</b>${dist(q).map(u=>`<p><strong>${esc(u.n)}: ${fmt(Math.round(u.w))}</strong> (+${L[u.k]||0})</p>`).join('')}`;
+  if(q.k==='n')res=`<b>${solution(q)}</b>${dist(q).map(u=>`<p><strong>${esc(u.n)}: ${q.u?fmt(Math.round(u.w)):Math.round(u.w)}</strong> (+${L[u.k]||0})</p>`).join('')}`;
   if(q.k==='t')res=U.map(u=>`<p><strong>${esc(u.n)}:</strong> ${u.m.map(p=>has(H.ans,p.id)?esc(q.a[H.ans[p.id]].join(' ')):'–').join(' und ')} ${L[u.k]?'<strong>Gleich! +1000</strong>':''}</p>`).join('');
   if(res||q.x)res=`<div class="sol${q.k!=='c'&&U.length>5?' viel':''}">${res}${q.x?`<p>${q.x}</p>`:''}</div>`}
  app.innerHTML=`${N}<div class="head"><h2 class="q">${q.q}</h2>${o?'':talk(may())}</div>
@@ -175,8 +175,20 @@ function view(){const me=S&&S.pl.find(p=>p.id===M.id),bad=!online()||(S&&Date.no
    all('[data-a]',e=>e.onclick=()=>tell(+e.dataset.a))}}
  document.body.style.background=bg;scrollTo(0,0)}
 
+/* ---------- Vorschau: alle Fragen ansehen, ohne Handy (Adresse mit #alle) ---------- */
+function preview(){const O=[0,1,2,3];let z=0,i=0,sol=false;
+ const step=d=>{i+=d;if(i<0){z=(z+3)%4;i=Q[z].qs.length-1}else if(i>=Q[z].qs.length){z=(z+1)%4;i=0}show()};
+ const show=()=>{const G=Q[z],q=G.qs[i],t=z===1?2:z===2&&q.k!=='t'?1:0;
+  app.innerHTML=`<div class="row">${O.map(k=>`<button data-z="${k}" aria-pressed="${k===z}" style="${k===z?`background:var(${Q[k].col});color:#fff`:''}">${Q[k].name}</button>`).join('')}<span class="sp"></span><button id="sol" aria-pressed="${sol}">Lösungen: ${sol?'an':'aus'}</button></div>
+  <div class="head"><h2 class="q">${q.q}</h2>${talk(t)}</div><div class="pic" id="pic">${picture(q)}</div>
+  ${q.k==='c'?`<div class="ans">${q.a.map((x,j)=>`<div class="${sol?(j===q.r?'ok':'no'):''}" style="background:var(${COL[j]})">${hand(j+1,'#fff')}<span>${x}</span></div>`).join('')}</div>`:q.k==='t'?`<div class="who">${q.a.map(x=>`<button tabindex="-1">${x.join(' ')}</button>`).join('')}</div>`:sol?'':`<p><b>Zahl ins Handy schreiben${q.u?' ('+q.u+')':''}</b></p>`}
+  ${sol&&(q.x||q.k==='n')?`<div class="sol">${q.k==='n'?`<b>${q.u?fmt(q.v):q.v} ${q.u}</b>`:''}${q.x||''}</div>`:''}
+  <div class="row"><button id="bk">Zurück</button><b>Frage ${i+1} von ${G.qs.length}</b><span class="sp"></span><button class="go" id="nx">Nächste</button></div>`;
+  all('[data-z]',e=>e.onclick=()=>{z=+e.dataset.z;i=0;show()});on('sol',()=>{sol=!sol;show()});on('bk',()=>step(-1));on('nx',()=>step(1))};
+ addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});show()}
+
 /* ---------- Start ---------- */
-function start(){const c=location.hash.slice(1);if(/^\d{5}$/.test(c))return phone(c);
+function start(){const c=location.hash.slice(1);if(/^\d{5}$/.test(c))return phone(c);if(c==='alle')return preview();
  const old=get('sq-host');if(old&&old.ver===3&&Date.now()-old.ts<216e5)return host();
  app.innerHTML=`<h1>Die Diana Quizshow</h1><p>Der Fernseher oder Laptop zeigt die Fragen. Geantwortet wird mit dem Handy.</p>${kids()}<div class="pick"><button id="tv" style="background:var(--c1)"><b>Spiel starten</b>Auf dem Fernseher oder Laptop</button><button id="hd" style="background:var(--c2)"><b>Mitspielen</b>Auf dem Handy</button></div><div class="row" id="cd" hidden><input id="co" inputmode="numeric" maxlength="5" aria-label="Code" placeholder="Code vom Fernseher" style="background:#fff;padding:10px 16px;flex:1"><button class="go" id="ok">OK</button></div>`;
  on('tv',()=>host(true));on('hd',()=>{document.getElementById('cd').hidden=false;document.getElementById('co').focus()});
