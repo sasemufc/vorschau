@@ -54,7 +54,11 @@ const song=[262,330,392,330,294,349,440,349];
 /* ---------- Fernseher ---------- */
 let H,send,timer,hide,wait,closing=false,INST=0,passive=false;
 const READY=4000,solo=()=>H.quiz===0||H.quiz===3,secs=()=>Q[H.quiz].qs[H.i].stars?20:H.quiz?60:30,may=()=>H.quiz===1?2:H.quiz===2&&Q[2].qs[H.i].k!=='t'?1:0,last=()=>Q[H.quiz].qs.length-1;
-function host(fresh){
+// Spielleiter auf dem Handy: quer gehalten wird die Seite wie auf dem Fernseher dargestellt (740 Punkte hoch)
+let fitted=0;const fit=()=>{const m=document.querySelector('meta[name=viewport]'),s=Math.min(screen.width,screen.height);
+ const f=()=>{const r=innerWidth/innerHeight,w=s<600&&r>1.2?Math.round(740*r):0;if(Math.abs(w-fitted)<30)return;fitted=w;m.content=w?`width=${w}`:'width=device-width,initial-scale=1'};
+ f();addEventListener('resize',()=>setTimeout(f,300))};
+function host(fresh){fit();
  H=fresh?null:get('sq-host');
  if(!H||H.ver!==3||Date.now()-H.ts>216e5)H={ver:3,code:String(10000+Math.floor(Math.random()*90000)),v:'menu',quiz:0,i:0,run:rnd(),pl:[],ans:{},tm:{},log:[],ok:[],kick:[],speed:false,mute:false};
  INST=Date.now();awake();
@@ -179,7 +183,7 @@ function view(){const me=S&&S.pl.find(p=>p.id===M.id),bad=!online()||(S&&Date.no
  document.body.style.background=bg;scrollTo(0,0)}
 
 /* ---------- Vorschau: alle Fragen ansehen, ohne Handy (Adresse mit #alle) ---------- */
-function preview(){const O=[0,1,2,3];let z=0,i=0,sol=false;
+function preview(){fit();const O=[0,1,2,3];let z=0,i=0,sol=false;
  const step=d=>{i+=d;if(i<0){z=(z+3)%4;i=Q[z].qs.length-1}else if(i>=Q[z].qs.length){z=(z+1)%4;i=0}show()};
  const show=()=>{const G=Q[z],q=G.qs[i],t=z===1?2:z===2&&q.k!=='t'?1:0;
   app.innerHTML=`<div class="row">${O.map(k=>`<button data-z="${k}" aria-pressed="${k===z}" style="${k===z?`background:var(${Q[k].col});color:#fff`:''}">${Q[k].name}</button>`).join('')}<span class="sp"></span><button id="sol" aria-pressed="${sol}">Lösungen: ${sol?'an':'aus'}</button></div>
@@ -193,7 +197,7 @@ function preview(){const O=[0,1,2,3];let z=0,i=0,sol=false;
 /* ---------- Start ---------- */
 function start(){const c=location.hash.slice(1);if(/^\d{5}$/.test(c))return phone(c);if(c==='alle')return preview();
  const old=get('sq-host');if(old&&old.ver===3&&Date.now()-old.ts<216e5)return host();
- app.innerHTML=`<h1>Die Diana Quizshow<small class="nj">Neujahrs-Quiz 2027</small></h1><p>Der Fernseher oder Laptop zeigt die Fragen. Geantwortet wird mit dem Handy.</p>${kids()}<div class="pick"><button id="tv" style="background:var(--c1)"><b>Spiel starten</b>Auf dem Fernseher oder Laptop</button><button id="hd" style="background:var(--c2)"><b>Mitspielen</b>Auf dem Handy</button></div><div class="row" id="cd" hidden><input id="co" inputmode="numeric" maxlength="5" aria-label="Code" placeholder="Code vom Fernseher" style="background:#fff;padding:10px 16px;flex:1"><button class="go" id="ok">OK</button></div>`;
+ app.innerHTML=`<h1>Die Diana Quizshow<small class="nj">Neujahrs-Quiz 2027</small></h1><p>Der Fernseher oder Laptop zeigt die Fragen. Geantwortet wird mit dem Handy.</p>${kids()}<div class="pick"><button id="tv" style="background:var(--c1)"><b>Spiel starten</b>Auf dem Fernseher, Laptop oder iPad</button><button id="hd" style="background:var(--c2)"><b>Mitspielen</b>Auf dem Handy</button></div><div class="row" id="cd" hidden><input id="co" inputmode="numeric" maxlength="5" aria-label="Code" placeholder="Code vom Fernseher" style="background:#fff;padding:10px 16px;flex:1"><button class="go" id="ok">OK</button></div>`;
  on('tv',()=>host(true));on('hd',()=>{document.getElementById('cd').hidden=false;document.getElementById('co').focus()});
  on('ok',()=>{const v=document.getElementById('co').value.trim();if(/^\d{5}$/.test(v))location.hash=v})}
 addEventListener('hashchange',()=>location.reload());start();
