@@ -106,7 +106,7 @@ const ask=i=>i>last()?go({v:'end'}):(load(i),load(i+1),load(i+2),0)||go({v:'read
 const url=()=>location.origin+location.pathname+'#'+H.code;
 function draw(){const G=Q[H.quiz],q=G.qs[H.i],N='<div class="net" id="net"></div>',done=()=>net();
  if(H.v==='menu'||H.v==='lobby'){const r=qrcode(0,'M');r.addData(url());r.make();const m=H.v==='menu';
-  app.innerHTML=`${N}<h1>${m?'Die Diana Quizshow':G.name}</h1><div class="join"><div class="qr">${r.createSvgTag({scalable:true,margin:0})}</div><div><p>Handy-Kamera auf das Bild halten. Oder Code eingeben:</p><div class="code">${H.code}</div><p>${esc(url().split('#')[0].replace(/^https?:\/\//,''))}</p></div>${kids('side')}</div>
+  app.innerHTML=`${N}<h1>${m?'Die Diana Quizshow<small class="nj">Neujahrs-Quiz 2027</small>':G.name}</h1><div class="join"><div class="qr">${r.createSvgTag({scalable:true,margin:0})}</div><div><p>Handy-Kamera auf das Bild halten. Oder Code eingeben:</p><div class="code">${H.code}</div><p>${esc(url().split('#')[0].replace(/^https?:\/\//,''))}</p></div>${kids('side')}</div>
   ${m||solo()?'':`<div class="grp">${[...Array(GMAX[H.quiz]).keys()].filter(g=>H.quiz===1||H.pl.some(p=>p.g===g)).map(g=>`<div><b>${H.quiz===1?TEAM[g]:'Paar '+(g+1)}</b><br>${H.pl.filter(p=>p.g===g).map(p=>esc(p.name)).join(', ')||'noch leer'}</div>`).join('')}</div>`}
   <p><b>${H.pl.length?H.pl.length+' dabei:':'Warte auf Mitspieler …'}</b> ${!m&&!solo()&&H.pl.length?`${ready().length} haben ${H.quiz===1?'ein Team':'ein Paar'} gewählt.`:''}</p><div class="who">${H.pl.map(p=>`<button data-k="${esc(p.id)}" title="Entfernen">${esc(p.name)} ×</button>`).join('')}</div>
   ${m?`<div class="pick">${[3,0,1,2].map(k=>`<button id="g${k}" style="background:var(${Q[k].col})"><b>${Q[k].name}</b>${Q[k].sub}</button>`).join('')}</div>`:''}
@@ -157,7 +157,7 @@ function view(){const me=S&&S.pl.find(p=>p.id===M.id),bad=!online()||(S&&Date.no
  const mid=(a,b='',c='')=>{bg=c;app.innerHTML=`<div class="mid"${c?' style="color:#fff"':''}><b>${a}</b><p>${b}</p></div><div class="row"${c?' style="color:#fff"':''}><b>${esc(me?me.name:M.name)}</b></div>`};
  const key=S&&me?(S.quiz?'g'+me.g:M.id):'',t=S&&S.tab||[],row=t.find(x=>x[0]===key),pts=row?row[2]:0,place=t.filter(x=>x[2]>pts).length+1;
  if(S&&S.v==='zu')mid('Spiel beendet','Scanne den neuen Code auf dem Fernseher.');
- else if(!joined){app.innerHTML=`<h1>Die Diana Quizshow</h1><label for="nm"><b>Dein Name</b></label><input id="nm" maxlength="14" autocomplete="off" value="${esc(M.name)}"><button class="go" id="ok">Mitspielen</button>${kids()}`;
+ else if(!joined){app.innerHTML=`<h1>Die Diana Quizshow<small class="nj">Neujahrs-Quiz 2027</small></h1><label for="nm"><b>Dein Name</b></label><input id="nm" maxlength="14" autocomplete="off" value="${esc(M.name)}"><button class="go" id="ok">Mitspielen</button>${kids()}`;
   const f=()=>{const e=document.getElementById('nm'),v=e.value.trim();if(!v)return e.focus();e.blur();M.name=v;neu=true;joined=true;put('sq-me',M);awake();sync();view()};on('ok',f);document.getElementById('nm').onkeydown=e=>{if(e.key==='Enter')f()}}
  else if(!S||!me)mid('Einen Moment …','Ich suche das Spiel mit Code '+esc(M.code)+'.');
  else if(S.v==='menu')mid(kids('mini')+'Du bist dabei!','Siehst du deinen Namen auf dem Fernseher?');
@@ -193,7 +193,7 @@ function preview(){const O=[0,1,2,3];let z=0,i=0,sol=false;
 /* ---------- Start ---------- */
 function start(){const c=location.hash.slice(1);if(/^\d{5}$/.test(c))return phone(c);if(c==='alle')return preview();
  const old=get('sq-host');if(old&&old.ver===3&&Date.now()-old.ts<216e5)return host();
- app.innerHTML=`<h1>Die Diana Quizshow</h1><p>Der Fernseher oder Laptop zeigt die Fragen. Geantwortet wird mit dem Handy.</p>${kids()}<div class="pick"><button id="tv" style="background:var(--c1)"><b>Spiel starten</b>Auf dem Fernseher oder Laptop</button><button id="hd" style="background:var(--c2)"><b>Mitspielen</b>Auf dem Handy</button></div><div class="row" id="cd" hidden><input id="co" inputmode="numeric" maxlength="5" aria-label="Code" placeholder="Code vom Fernseher" style="background:#fff;padding:10px 16px;flex:1"><button class="go" id="ok">OK</button></div>`;
+ app.innerHTML=`<h1>Die Diana Quizshow<small class="nj">Neujahrs-Quiz 2027</small></h1><p>Der Fernseher oder Laptop zeigt die Fragen. Geantwortet wird mit dem Handy.</p>${kids()}<div class="pick"><button id="tv" style="background:var(--c1)"><b>Spiel starten</b>Auf dem Fernseher oder Laptop</button><button id="hd" style="background:var(--c2)"><b>Mitspielen</b>Auf dem Handy</button></div><div class="row" id="cd" hidden><input id="co" inputmode="numeric" maxlength="5" aria-label="Code" placeholder="Code vom Fernseher" style="background:#fff;padding:10px 16px;flex:1"><button class="go" id="ok">OK</button></div>`;
  on('tv',()=>host(true));on('hd',()=>{document.getElementById('cd').hidden=false;document.getElementById('co').focus()});
  on('ok',()=>{const v=document.getElementById('co').value.trim();if(/^\d{5}$/.test(v))location.hash=v})}
 addEventListener('hashchange',()=>location.reload());start();
